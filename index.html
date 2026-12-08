@@ -578,22 +578,6 @@ the text direction of the field's label and/or value.
                   </dd>
                 </dl>
               </dd>
-              <dt><code>validFrom</code></dt>
-              <dd>
-An OPTIONAL string whose value conforms to the
-<a data-cite="VC-DATA-MODEL-2.1#defn-validFrom"><code>validFrom</code></a>
-property as defined in the
-<a data-cite="VC-DATA-MODEL-2.1#validity-period">Validity Period</a> section
-of the [[[VC-DATA-MODEL-2.1]]] specification.
-              </dd>
-              <dt><code>validUntil</code></dt>
-              <dd>
-An OPTIONAL string whose value conforms to the
-<a data-cite="VC-DATA-MODEL-2.1#defn-validUntil"><code>validUntil</code></a>
-property as defined in the
-<a data-cite="VC-DATA-MODEL-2.1#validity-period">Validity Period</a> section
-of the [[[VC-DATA-MODEL-2.1]]] specification.
-              </dd>
             </dl>
 
             <p>
@@ -628,14 +612,8 @@ provided in [[[#summary-payload-json-schema]]].
     {
       "label": "Degree Type",
       "value": "/credentialSubject/degree/type"
-    },
-    {
-      "label": "Issue Date",
-      "value": "/validFrom"
     }
-  ],
-  "validFrom": "/validFrom",
-  "validUntil": "/validUntil"
+  ]
 }
             </pre>
 
@@ -666,9 +644,7 @@ provided in [[[#summary-payload-json-schema]]].
       "label": "Graduation Date",
       "value": "2010-05-15"
     }
-  ],
-  "validFrom": "2010-01-01T19:23:24Z",
-  "validUntil": null
+  ]
 }
             </pre>
 
@@ -1708,14 +1684,6 @@ non-normative.
         },
         "additionalProperties": false
       }
-    },
-    "validFrom": {
-      "type": "string",
-      "description": "Validity start date as defined by the VC Data Model validFrom property"
-    },
-    "validUntil": {
-      "type": "string",
-      "description": "Validity end date as defined by the VC Data Model validUntil property"
     }
   },
   "additionalProperties": false
