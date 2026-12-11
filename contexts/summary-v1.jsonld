@@ -1,0 +1,28 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@protected": true,
+
+    "id": "@id",
+    "type": "@type",
+
+    "CredentialSummary": "https://w3id.org/vc/render-method/summary#CredentialSummary",
+
+    "name": "https://w3id.org/vc/render-method/summary#name",
+    "description": "https://w3id.org/vc/render-method/summary#description",
+    "icon": {
+      "@id": "https://w3id.org/vc/render-method/summary#icon",
+      "@type": "@id"
+    },
+    "theme": "https://w3id.org/vc/render-method/summary#theme",
+    "primaryColor": "https://w3id.org/vc/render-method/summary#primaryColor",
+    "accentColor": "https://w3id.org/vc/render-method/summary#accentColor",
+    "fields": {
+      "@id": "https://w3id.org/vc/render-method/summary#fields",
+      "@container": "@list"
+    },
+    "label": "https://w3id.org/vc/render-method/summary#label",
+    "pointer": "https://w3id.org/vc/render-method/summary#pointer",
+    "data": "https://w3id.org/vc/render-method/summary#data"
+  }
+}
