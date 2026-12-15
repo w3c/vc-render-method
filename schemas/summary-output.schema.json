@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.w3.org/ns/credentials/render-method/summary/schemas/summary-output.schema.json",
+  "title": "Summary output (compacted)",
+  "type": "object",
+  "required": [
+    "@context",
+    "type",
+    "name",
+    "description",
+    "field"
+  ],
+  "properties": {
+    "@context": {
+      "const": "https://www.w3.org/ns/credentials/render-method/summary/v1rc1"
+    },
+    "type": {
+      "const": "ObjectSummary"
+    },
+    "name": {
+      "$ref": "#/$defs/languageCapable"
+    },
+    "description": {
+      "$ref": "#/$defs/languageCapable"
+    },
+    "icon": {
+      "type": "string"
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "primaryColor": {
+          "type": "string"
+        },
+        "accentColor": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "field": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "data"
+        ],
+        "properties": {
+          "label": {
+            "$ref": "#/$defs/languageCapable"
+          },
+          "data": {
+            "$ref": "#/$defs/languageCapable"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "languageValueObject": {
+      "type": "object",
+      "required": [
+        "@value"
+      ],
+      "properties": {
+        "@value": {
+          "type": "string"
+        },
+        "@language": {
+          "type": "string",
+          "description": "BCP 47 language tag"
+        },
+        "@direction": {
+          "enum": [
+            "ltr",
+            "rtl",
+            null
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "languageCapable": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/languageValueObject"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/languageValueObject"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

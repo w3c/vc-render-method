@@ -1,0 +1,85 @@
+json_ld:
+  alias:
+    "id": "@id"
+    "type": "@type"
+  set_vocab: false
+
+vocab:
+  id: summary
+  value: https://www.w3.org/ns/credentials/render-method/summary#
+  context: https://www.w3.org/ns/credentials/render-method/summary/v1rc1
+
+ontology:
+  - property: dc:title
+    value: Render Method Summary Vocabulary
+
+  - property: dc:description
+    value: RDFS [[rdf-schema]] defined by the [[[?vc-render-method]]] [[?vc-render-method]] specification for the `summary` render suite.
+
+  - property: rdfs:seeAlso
+    value: https://www.w3.org/TR/vc-render-method/
+
+class:
+  - id: ObjectSummary
+    label: Object Summary
+    defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
+    comment: A presentation "layer" that provides labels, colors, an icon, and a list of fields for data found in another JSON or JSON-LD document, typically a verifiable credential.
+
+  - id: Image
+    label: Image
+    defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
+    comment: An icon or image, identified by a URL or a <code>data:</code> URL.
+
+property:
+  - id: name
+    label: Name
+    defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
+    comment: The display name of an <a href="#ObjectSummary">Object Summary</a>. The value is a string, one or more language value objects, or a pointer object.
+
+  - id: description
+    label: Description
+    defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
+    comment: The description of an <a href="#ObjectSummary">Object Summary</a>. The value is a string, one or more language value objects, or a pointer object.
+
+  - id: icon
+    label: Icon
+    defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
+    comment: A URL or <code>data:</code> URL of an icon or image to display on an <a href="#ObjectSummary">Object Summary</a>, or a pointer object.
+    range: Image
+
+  - id: theme
+    label: Theme
+    defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
+    comment: The theme of an <a href="#ObjectSummary">Object Summary</a>.
+
+  - id: primaryColor
+    label: Primary color
+    defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
+    comment: The primary color, used for backgrounds and highlights, as an RGB hex string such as "#AABBCC", or a pointer object.
+
+  - id: accentColor
+    label: Accent color
+    defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
+    comment: The accent color, used for highlights and emphasis, as an RGB hex string such as "#AABBCC", or a pointer object.
+
+  - id: field
+    label: Field
+    defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
+    comment: The ordered fields of an <a href="#ObjectSummary">Object Summary</a>. In JSON-LD the term is an ordered list.
+    container: list
+
+  - id: rdfs:label
+    known_as: label
+    label: Label
+    comment: The label of a field. The value is a string or one or more language value objects.
+
+  - id: data
+    label: Data
+    defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
+    comment: The value that a field resolved to when the summary was rendered.
+
+  - id: jsonPointer
+    label: JSON Pointer
+    defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
+    comment: A JSON Pointer [[RFC6901]] that references a value in the document being summarized.
+    range: xsd:string

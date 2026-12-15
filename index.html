@@ -450,25 +450,27 @@ suite values are plain strings or URLs, is still under discussion.
         <section>
           <h3>The `summary` Render Suite</h3>
           <p>
-The `summary` render suite uses JSON payloads to transform a
-[=verifiable credential=] into a standardized data display format. This format
-enables wallets to display credentials in a responsive layout with key
-data highlighted and configurable additional fields. Wallets that implement
-this method can render the standardized JSON output in their own UI
+The `summary` render suite uses [[JSON-LD11]] documents to provide a
+presentation "layer" for another JSON or JSON-LD document, typically a
+[=verifiable credential=]. The summary document supplies labels, colors, an
+icon, and an ordered list of fields, each of which points at a value in the
+target document. This enables wallets to display credentials in a responsive
+layout with specific data highlighted and configurable additional fields. Wallets
+that implement this method can render the standardized output in their own UI
 designs, allowing credentials to be displayed even when a wallet doesn't
 natively support a specific credential type.
           </p>
 
           <p>
-The payload and the rendered output are both JSON objects that share a
-single definition, the summary object, given below. String values in the
-payload can be JSON pointer strings (as specified in [[[RFC6901]]]) that
-reference values in the [=verifiable credential=]. When processing the
-payload, JSON pointer strings are evaluated against the credential data
-and replaced with the resolved values. Both the payload and the resulting
-output MUST conform to the summary object definition. Compound data across
-multiple fields is not supported; each field references a single JSON
-pointer.
+The summary template and the rendered output are both JSON-LD documents that share a
+single definition, the summary object, given below. A summary template refers to data in
+the target document using an explicit [=pointer object=], defined in
+[[[#summary-object]]]. When processing the summary template, each pointer object is evaluated
+against the credential data and replaced with the resolved, optionally
+internationalized, value. Both the
+summary template and the resulting output MUST conform to the summary object definition.
+Compound data across multiple fields is not supported; each pointer object
+references a single value.
           </p>
 
           <section id="summary-suite-properties">
@@ -487,15 +489,16 @@ The `summary` render suite uses the common render method properties as follows:
                 <tr>
                   <td>payload</td>
                   <td>
-Provides the summary payload, either embedded as a `data:` URL or referenced as
-a map. The value MUST be, or dereference to, a JSON document that conforms to
-the summary object definition in [[[#summary-object]]].
+Provides the summary template, either embedded as a `data:` URL or referenced as
+a map. The value MUST be, or dereference to, a JSON-LD document that conforms
+to the summary object definition in [[[#summary-object]]]. The media type of
+the summary template SHOULD be `application/ld+json`.
                   </td>
                 </tr>
                 <tr>
                   <td>renderProperty</td>
                   <td>
-Not used by this suite. The JSON pointer strings in the summary payload
+Not used by this suite. The pointer objects in the summary template
 determine which properties of the [=verifiable credential=] are exposed.
                   </td>
                 </tr>
@@ -513,28 +516,56 @@ display of the rendered summary.
           <section id="summary-object">
             <h4>The Summary Object</h4>
             <p>
-A summary object is a JSON object [[RFC8259]] with the members defined below.
-The same definition applies to the payload and to the rendered output. In
-a payload, the value of any member defined as a string MAY instead be a
-JSON pointer string (starting with `/`, as specified in [[[RFC6901]]]) that
-references a value in the [=verifiable credential=], except where noted for
-the `label` and `value` members of field objects. In the rendered output,
-every JSON pointer has been replaced by its resolved value.
+A summary object is a JSON-LD document [[JSON-LD11]] whose top-level node has
+the members defined below. The same definition applies to the summary template and to
+the rendered output. A summary object refers to data in the target document
+through [=pointer objects=], which are defined below. A pointer object MAY be
+used only where a member below says so. In the rendered output, every pointer
+object is replaced by its resolved value.
+            </p>
+
+            <p>
+A <dfn>language-capable</dfn> value MUST be one or more
+[=strings=] or [=language value objects=], as described in the
+<a data-cite="VC-DATA-MODEL-2.1#language-and-base-direction">Language and
+Base Direction</a> section of the [[[VC-DATA-MODEL-2.1]]] specification. A
+summary that is to be displayed in more than one language provides each
+translation as a separate language value object, in an array. A consumer
+SHOULD display the value whose language best matches the user's preferences.
+            </p>
+
+            <p>
+Translations come from two places. Literal text in the summary template, such as a
+`label`, is translated in the summary template. A value that is resolved through a
+pointer comes from the target document in whatever languages that document
+provides, and is passed through to the output unchanged. This specification
+does not translate codes or identifiers found in the target document.
             </p>
 
             <dl>
+              <dt><code>@context</code></dt>
+              <dd>
+REQUIRED. The value MUST be `https://www.w3.org/ns/credentials/render-method/summary/v1rc1`, as
+specified in [[[#contexts-and-vocabularies]]].
+              </dd>
+              <dt><code>type</code></dt>
+              <dd>
+REQUIRED. The value MUST be `ObjectSummary`.
+              </dd>
               <dt><code>name</code></dt>
               <dd>
-A REQUIRED string containing the display name for the credential summary.
+REQUIRED. A [=language-capable=] value, or a [=pointer object=], containing the
+display name of the summary.
               </dd>
               <dt><code>description</code></dt>
               <dd>
-A REQUIRED string containing the description text for the credential summary.
+REQUIRED. A [=language-capable=] value, or a [=pointer object=], containing the
+description of the summary.
               </dd>
               <dt><code>icon</code></dt>
               <dd>
-An OPTIONAL string containing a [=URL=] or `data:` URL [[RFC2397]] for an
-icon or image to display on the summary.
+OPTIONAL. A single [=URL=] or `data:` URL [[RFC2397]], or a [=pointer object=],
+for an icon or image to display on the summary.
               </dd>
               <dt><code>theme</code></dt>
               <dd>
@@ -542,146 +573,235 @@ An OPTIONAL color theme object with the following members:
                 <dl>
                   <dt><code>primaryColor</code></dt>
                   <dd>
-An OPTIONAL string containing the primary color for backgrounds and
-highlights.
+OPTIONAL. A string containing the primary color, for backgrounds and
+highlights, as an RGB hex string (such as "#AABBCC"), or a [=pointer object=].
                   </dd>
                   <dt><code>accentColor</code></dt>
                   <dd>
-An OPTIONAL string containing the accent color for highlights and emphasis.
+OPTIONAL. A string containing the accent color, for highlights and emphasis,
+as an RGB hex string (such as "#AABBCC"), or a [=pointer object=].
                   </dd>
                 </dl>
               </dd>
-              <dt><code>fields</code></dt>
+              <dt><code>field</code></dt>
               <dd>
-A REQUIRED array of custom data fields, in display order. Each field is an
+A REQUIRED ordered array of custom data fields, in display order (the context
+defines this term as a JSON-LD `@list`). In a summary template, each field is an
 object with the following members:
                 <dl>
                   <dt><code>label</code></dt>
                   <dd>
-A REQUIRED string containing the field label. In a payload, the label MUST
-be a literal string; a JSON pointer is not allowed here.
+A REQUIRED [=language-capable=] value containing the field label. The label is
+always a literal; a pointer object is not allowed here.
                   </dd>
-                  <dt><code>value</code></dt>
+                  <dt><code>jsonPointer</code></dt>
                   <dd>
-A REQUIRED string containing the field value. In a payload, the value MUST
-be a JSON pointer string (for example, <code>"/issuer"</code>).
-                  </dd>
-                  <dt><code>language</code></dt>
-                  <dd>
-An OPTIONAL language tag (as specified in [[[BCP47]]]) indicating the
-language of the field's label and/or value.
-                  </dd>
-                  <dt><code>direction</code></dt>
-                  <dd>
-An OPTIONAL direction tag (as specified in [[[STRING-META]]]) indicating
-the text direction of the field's label and/or value.
+A REQUIRED string containing a JSON Pointer [[RFC6901]] that references the
+value to display in the target document, typically a
+[=verifiable credential=]. The pointer MUST NOT reference a member of a
+[=language value object=] (such as `@value`), or a single
+[=language value object=] within an array, because doing so selects one
+language and can discard the language and base direction of the others.
                   </dd>
                 </dl>
+An object that has a `jsonPointer` member is a <dfn>pointer object</dfn>. Each
+entry of `field` is a pointer object that also has a `label`. Where `name`,
+`description`, `icon`, `primaryColor`, or `accentColor` accepts a pointer
+object, it consists of only the `jsonPointer` member.
+In the rendered output, each field's `jsonPointer` member is replaced by a `data`
+member containing the resolved value, which MAY be a string or a
+[=language value object=] (or an array of them). The `label` is
+unchanged. The `data` member MUST NOT appear in a summary template: a summary template that
+contains `data` anywhere is invalid, and a processor MUST return an error
+rather than ignore or overwrite it. An output field MUST NOT contain
+`jsonPointer`.
               </dd>
             </dl>
 
+            <p class="note" title="JSON pointers apply to the compacted form only">
+JSON Pointers are evaluated on the
+<a data-cite="JSON-LD11#compacted-document-form">compacted form</a> of the
+summary object and of the target document, as written, before any JSON-LD
+processing. Expansion, framing, or other transformation changes property names
+and nesting, so implementations MUST resolve pointers before such processing.
+The rendered output is a compacted summary object and MAY then be processed as
+JSON-LD.
+            </p>
             <p>
-A payload SHOULD be validated against the summary object definition above
-before processing. A non-normative JSON Schema for summary payloads is
-provided in [[[#summary-payload-json-schema]]].
+A summary template SHOULD be validated against the summary object definition above
+before processing. Non-normative JSON Schemas for the compacted form of
+summary templates and of rendered summary output are provided in
+[[[#summary-json-schemas]]].
             </p>
           </section>
 
           <section>
             <h4>Summary Examples</h4>
             <p>
-              The following example shows a valid summary payload with JSON pointer
-              strings:
+              The following example shows a valid summary template with pointer
+              objects and multiple languages:
             </p>
 
-            <pre class="example nohighlight"
-                 title="Example summary payload">
+            <pre class="example json"
+                 title="Example summary template">
 {
-  "name": "/credentialSubject/degree/name",
-  "description": "University Degree Credential",
-  "icon": "/credentialSubject/icon",
+  "@context": "https://www.w3.org/ns/credentials/render-method/summary/v1rc1",
+  "type": "ObjectSummary",
+  "name": {"jsonPointer": "/credentialSubject/degree/name"},
+  "description": [
+    {"@value": "University Degree Credential", "@language": "en"},
+    {"@value": "Diplôme universitaire", "@language": "fr"}
+  ],
+  "icon": {"jsonPointer": "/credentialSubject/icon"},
   "theme": {
     "primaryColor": "#1a5490",
-    "accentColor": "/credentialSubject/theme/accentColor"
+    "accentColor": {"jsonPointer": "/credentialSubject/theme/accentColor"}
   },
-  "fields": [
+  "field": [
     {
-      "label": "Institution",
-      "value": "/issuer"
+      "label": [
+        {"@value": "Recipient", "@language": "en"},
+        {"@value": "Bénéficiaire", "@language": "fr"}
+      ],
+      "jsonPointer": "/credentialSubject/name"
     },
     {
       "label": "Degree Type",
-      "value": "/credentialSubject/degree/type"
+      "jsonPointer": "/credentialSubject/degree/type"
+    },
+    {
+      "label": "Issue Date",
+      "jsonPointer": "/validFrom"
     }
   ]
 }
             </pre>
 
             <p>
-              The following example shows a valid summary output:
+              The following example shows the corresponding rendered output:
             </p>
 
-            <pre class="example nohighlight"
+            <pre class="example json"
                  title="Example summary output">
 {
+  "@context": "https://www.w3.org/ns/credentials/render-method/summary/v1rc1",
+  "type": "ObjectSummary",
   "name": "Bachelor of Science and Arts",
-  "description": "University Degree Credential",
+  "description": [
+    {"@value": "University Degree Credential", "@language": "en"},
+    {"@value": "Diplôme universitaire", "@language": "fr"}
+  ],
   "icon": "https://example.edu/icons/degree.svg",
   "theme": {
     "primaryColor": "#1a5490",
     "accentColor": "#4a90e2"
   },
-  "fields": [
+  "field": [
     {
-      "label": "Institution",
-      "value": "Example University"
+      "label": [
+        {"@value": "Recipient", "@language": "en"},
+        {"@value": "Bénéficiaire", "@language": "fr"}
+      ],
+      "data": "Pat Doe"
     },
     {
       "label": "Degree Type",
-      "value": "BachelorDegree"
+      "data": "BachelorDegree"
     },
     {
-      "label": "Graduation Date",
-      "value": "2010-05-15"
+      "label": "Issue Date",
+      "data": "2010-01-01T19:23:24Z"
     }
   ]
 }
             </pre>
 
+
+            <p>
+              When a pointer resolves to a value that the target document
+              provides in more than one language, the resolved value is passed
+              through unchanged, including its language and direction. Given a
+              [=verifiable credential=] containing:
+            </p>
+
+            <pre class="example jsonc"
+                 title="A target document with a value in two languages">
+{
+  // ...
+  "credentialSubject": {
+    "degree": {
+      "name": [
+        {"@value": "Bachelor of Science and Arts", "@language": "en"},
+        {"@value": "Licence en sciences et arts", "@language": "fr"}
+      ]
+    }
+  }
+}
+            </pre>
+
+            <p>
+              a field in the summary template that points at the degree name:
+            </p>
+
+            <pre class="example json"
+                 title="A field that points at a value in two languages">
+{
+  "label": "Degree",
+  "jsonPointer": "/credentialSubject/degree/name"
+}
+            </pre>
+
+            <p>
+              resolves to a field that carries both translations. The `label`
+              is a literal from the summary template, whereas the `data` comes from the
+              credential:
+            </p>
+
+            <pre class="example json"
+                 title="The resolved field keeps the languages of the value">
+{
+  "label": "Degree",
+  "data": [
+    {"@value": "Bachelor of Science and Arts", "@language": "en"},
+    {"@value": "Licence en sciences et arts", "@language": "fr"}
+  ]
+}
+            </pre>
+
     <p>
-      In the example below, the JSON payload is embedded directly in the
+      In the example below, the JSON-LD summary template is embedded directly in the
       [=verifiable credential=] as a `data:` URL [[RFC2397]].
     </p>
 
-    <pre class="example nohighlight"
+    <pre class="example jsonc"
           title="Basic usage of the 'summary' render suite">
 {
-  <span class="comment">...</span>
+  // ...
   "renderMethod": {
     "type": "SuiteRenderMethod",
     "renderSuite": "summary",
-    <span class="comment">// the JSON payload is embedded in the VC</span>
-    "payload": "data:application/json;base64,eyJuYW1lIjogIi9jcmVkZW50aWFsU3ViamVjdC9kZWdyZWUvbmFtZSIsICJkZXNjcmlwdGlvbiI6ICJVbml2ZXJzaXR5IERlZ3JlZSBDcmVkZW50aWFsIiwgImZpZWxkcyI6IFt7ImxhYmVsIjogIkluc3RpdHV0aW9uIiwgInZhbHVlIjogIi9pc3N1ZXIifV19"
+    // the JSON-LD summary template is embedded in the VC
+    "payload": "data:application/ld+json;base64,eyJAY29udGV4dCI6Imh0dHBzOi8vd3d3LnczLm9yZy9ucy9jcmVkZW50aWFscy9yZW5kZXItbWV0aG9kL3N1bW1hcnkvdjFyYzEiLCJ0eXBlIjoiT2JqZWN0U3VtbWFyeSIsIm5hbWUiOnsianNvblBvaW50ZXIiOiIvY3JlZGVudGlhbFN1YmplY3QvZGVncmVlL25hbWUifSwiZGVzY3JpcHRpb24iOiJVbml2ZXJzaXR5IERlZ3JlZSBDcmVkZW50aWFsIiwiZmllbGQiOlt7ImxhYmVsIjoiUmVjaXBpZW50IiwianNvblBvaW50ZXIiOiIvY3JlZGVudGlhbFN1YmplY3QvbmFtZSJ9XX0="
   }
 }
           </pre>
 
           <p>
-            The next example links to the JSON payload on the Web and secures it against
+            The next example links to the JSON-LD summary template on the Web and secures it against
             modification by using the `digestMultibase` property.
           </p>
 
-          <pre class="example nohighlight"
-               title="A remotely hosted JSON payload for a summary render payload">
+          <pre class="example jsonc"
+               title="A remotely hosted JSON-LD summary template">
 {
-<span class="comment">...</span>
+// ...
 "renderMethod": {
   "type": "SuiteRenderMethod",
   "renderSuite": "summary",
   "payload": {
-    <span class="comment">// this JSON payload is fetched from the Web</span>
-    "id": "https://degree.example/credential-payloads/bachelors.json",
-    "mediaType": "application/json",
+    // this JSON-LD summary template is fetched from the Web
+    "id": "https://degree.example/credential-payloads/bachelors.jsonld",
+    "mediaType": "application/ld+json",
     "digestMultibase": "zQmerWC85Wg6wFl9znFCwYxApG270iEu5h6JqWAPdhyxz2dR"
   }
 }
@@ -692,12 +812,12 @@ provided in [[[#summary-payload-json-schema]]].
             using the `digestMultibase` property:
           </p>
 
-          <pre class="example nohighlight"
+          <pre class="example jsonc"
                title="A remotely hosted 'summary' render method">
 {
-<span class="comment">...</span>
+// ...
 "renderMethod": {
-  <span class="comment">// this render method is fetched from the Web</span>
+  // this render method is fetched from the Web
   "id": "https://degrees.example/bachelors-card.jsonld",
   "mediaType": "application/ld+json",
   "type": "SuiteRenderMethod",
@@ -1176,52 +1296,55 @@ for rendering methods.
     </p>
 
     <section>
-      <h4>Summary Payload Processing</h4>
+      <h4>Summary Template Processing</h4>
       <p>
-        When processing a summary payload, the following steps MUST be
+        When processing a summary template, the following steps MUST be
         performed:
       </p>
 
       <ol class="algorithm">
         <li>
-          Validate the payload against the summary object definition in
-          [[[#summary-object]]]. If validation fails, processing MUST stop and an
-          error MUST be returned.
+          Validate the summary template against the summary object definition in
+          [[[#summary-object]]], including the requirement that its
+          `@context` is the summary context and that it contains no `data`
+          member. If validation fails, processing MUST stop and an error MUST
+          be returned.
         </li>
         <li>
-          For each string value in the payload object:
+          For each [=pointer object=] in the summary template, including each entry of
+          `field`:
           <ol class="algorithm">
             <li>
-              If the string value starts with `/` (indicating it is a JSON pointer),
-              evaluate it using the JSON Pointer algorithm [[[RFC6901]]] against the
-              [=verifiable credential=] as the target document.
+              Evaluate its `jsonPointer` value using the JSON Pointer algorithm
+              [[[RFC6901]]] against the target document, typically a
+              [=verifiable credential=], in its compacted form.
             </li>
             <li>
-              If the JSON pointer evaluation succeeds, replace the JSON pointer string with
-              the resolved value. If the resolved value is not a string, convert it to a
-              string representation.
+              If the evaluation succeeds, replace the pointer object with the
+              resolved value (or, for a field, replace its `jsonPointer` member with a
+              `data` member containing the resolved value). If the resolved
+              value is neither a string nor a [=language value object=] (or an
+              array of them), convert it to a string representation.
             </li>
             <li>
-              If the JSON pointer evaluation fails or returns `null`, the behavior is
+              If the evaluation fails or returns `null`, the behavior is
               implementation-specific. Implementations MAY use an empty string, leave the
               value as `null`, or signal an error.
             </li>
-            <li>
-              If the string value does not start with `/`, treat it as a literal string
-              and leave it unchanged.
-            </li>
           </ol>
+          Strings and language value objects in the summary template are literals and
+          are left unchanged.
         </li>
         <li>
-          Validate the resulting JSON object against the summary object definition
-          in [[[#summary-object]]]. If validation fails, processing MUST stop and
-          an error MUST be returned.
+          Validate the resulting JSON-LD document against the summary object
+          definition in [[[#summary-object]]]. If validation fails, processing
+          MUST stop and an error MUST be returned.
         </li>
       </ol>
 
       <p>
         Note that compound data across multiple fields is not supported. Each field
-        in the payload references a single JSON pointer that resolves to a single
+        in the summary template references a single JSON pointer that resolves to a single
         value from the credential.
       </p>
 
@@ -1616,78 +1739,96 @@ confined, "sandboxed" environment, or the `static` suite.
 
   </section>
 
-  <section class="appendix informative" id="summary-payload-json-schema">
-    <h2>Summary Payload JSON Schema</h2>
+  <section class="appendix" id="contexts-and-vocabularies">
+    <h2>Contexts and Vocabularies</h2>
+
     <p>
-The following JSON Schema implements the summary object rules defined in
-[[[#summary-object]]], as they apply to summary payloads. This schema is
-non-normative.
+A summary object, as used by the `summary` render suite, includes the
+`https://www.w3.org/ns/credentials/render-method/summary/v1rc1` context as the value of
+`@context`. It MUST NOT include any other context that redefines the terms
+defined by it.
     </p>
 
-    <pre class="example nohighlight"
-         title="JSON Schema for summary payloads">
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "type": "object",
-  "required": ["name", "description", "fields"],
-  "properties": {
-    "name": {
-      "type": "string",
-      "description": "Display name as a literal string or JSON pointer (e.g., \"/credentialSubject/degree/name\")"
-    },
-    "description": {
-      "type": "string",
-      "description": "Description as a literal string or JSON pointer"
-    },
-    "icon": {
-      "type": "string",
-      "description": "Icon URL or data: URL as a literal string or JSON pointer"
-    },
-    "theme": {
-      "type": "object",
-      "properties": {
-        "primaryColor": {
-          "type": "string",
-          "description": "Primary color as a literal string or JSON pointer"
-        },
-        "accentColor": {
-          "type": "string",
-          "description": "Accent color as a literal string or JSON pointer"
-        }
-      },
-      "additionalProperties": false
-    },
-    "fields": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "required": ["label", "value"],
-        "properties": {
-          "label": {
-            "type": "string",
-            "description": "Field label (a literal string; a JSON pointer is not allowed)"
-          },
-          "value": {
-            "type": "string",
-            "pattern": "^/",
-            "description": "Field value as a JSON pointer string (starts with \"/\")"
-          },
-          "language": {
-            "type": "string",
-            "description": "Optional BCP 47 language tag for the field"
-          },
-          "direction": {
-            "type": "string",
-            "description": "Optional text direction tag for the field"
-          }
-        },
-        "additionalProperties": false
-      }
-    }
-  },
-  "additionalProperties": false
-}
+    <p class="warning" title="Release candidate context URL">
+The context URL `https://www.w3.org/ns/credentials/render-method/summary/v1rc1` is a release
+candidate URL. It is used for development only, and is expected to be replaced
+by `https://www.w3.org/ns/credentials/render-method/summary/v1` before this specification is
+published as a Recommendation, at which point only the latter will be
+conformant.
+    </p>
+
+    <section class="normative">
+      <h3>Context</h3>
+      <p>
+The following JSON-LD context, available at
+`https://www.w3.org/ns/credentials/render-method/summary/v1rc1`, is generated from the
+vocabulary source in
+<a href="vocabulary/vocabulary.yml"><code>vocabulary/vocabulary.yml</code></a>
+and is stored in
+<a href="vocabulary/v1rc1.jsonld"><code>vocabulary/v1rc1.jsonld</code></a>.
+The terms it defines are
+<a data-cite="JSON-LD11#protected-term-definitions">protected</a>.
+      </p>
+      <pre class="example json"
+           title="The summary context (vocabulary/v1rc1.jsonld)"
+           data-include="vocabulary/v1rc1.jsonld"
+           data-include-format="text">
+      </pre>
+      <p>
+Implementers are urged to read Section
+<a data-cite="VC-DATA-MODEL-2.1#base-context">Base Context</a> of
+[[[VC-DATA-MODEL-2.1]]] for further guidance.
+      </p>
+    </section>
+
+    <section class="normative">
+      <h3>Vocabularies</h3>
+      <p>
+The terms in the context are defined by the render method summary vocabulary,
+whose namespace is `https://www.w3.org/ns/credentials/render-method/summary#`.
+The vocabulary is defined in
+<a href="vocabulary/vocabulary.yml"><code>vocabulary/vocabulary.yml</code></a>,
+from which the context and the RDFS vocabulary are generated.
+      </p>
+      <p>
+Implementers are urged to read Section
+<a data-cite="VC-DATA-MODEL-2.1#vocabularies">Vocabularies</a> of
+[[[VC-DATA-MODEL-2.1]]] for further guidance.
+      </p>
+    </section>
+  </section>
+
+  <section class="appendix informative" id="summary-json-schemas">
+    <h2>Summary JSON Schemas</h2>
+    <p>
+The following JSON Schema implements the summary object rules defined in
+[[[#summary-object]]], as they apply to the compacted form of summary
+summary templates, in which data is referenced by pointer objects and field `jsonPointer`
+members. The schema is also available as
+<a href="schemas/summary-template.schema.json"><code>schemas/summary-template.schema.json</code></a>.
+This schema is non-normative.
+    </p>
+
+    <pre class="example json"
+         title="JSON Schema for summary templates"
+         data-include="schemas/summary-template.schema.json"
+         data-include-format="text">
+    </pre>
+
+    <p>
+The following JSON Schema applies to the compacted form of a rendered summary
+output, in which every pointer object has been replaced by its resolved value.
+It differs from the summary template schema in that pointer objects are not allowed,
+each field has a `data` instead of a `jsonPointer`, and field values are a string,
+a language value object, or an array of them. The schema is also available as
+<a href="schemas/summary-output.schema.json"><code>schemas/summary-output.schema.json</code></a>.
+This schema is non-normative.
+    </p>
+
+    <pre class="example json"
+         title="JSON Schema for compacted summary output"
+         data-include="schemas/summary-output.schema.json"
+         data-include-format="text">
     </pre>
   </section>
 
