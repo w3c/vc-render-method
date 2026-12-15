@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://w3id.org/vc/render-method/summary/schemas/summary-output.schema.json",
+  "$id": "https://www.w3.org/ns/credentials/render-method/summary/schemas/summary-output.schema.json",
   "title": "Summary output (compacted)",
   "type": "object",
   "required": [
@@ -12,7 +12,7 @@
   ],
   "properties": {
     "@context": {
-      "const": "https://w3id.org/vc/render-method/summary/v1rc1"
+      "const": "https://www.w3.org/ns/credentials/render-method/summary/v1rc1"
     },
     "type": {
       "const": "ObjectSummary"

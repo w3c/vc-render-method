@@ -7,7 +7,7 @@ json_ld:
 vocab:
   id: summary
   value: https://www.w3.org/ns/credentials/render-method/summary#
-  context: https://w3id.org/vc/render-method/summary/v1rc1
+  context: https://www.w3.org/ns/credentials/render-method/summary/v1rc1
 
 ontology:
   - property: dc:title

@@ -545,7 +545,7 @@ does not translate codes or identifiers found in the target document.
             <dl>
               <dt><code>@context</code></dt>
               <dd>
-REQUIRED. The value MUST be `https://w3id.org/vc/render-method/summary/v1rc1`, as
+REQUIRED. The value MUST be `https://www.w3.org/ns/credentials/render-method/summary/v1rc1`, as
 specified in [[[#contexts-and-vocabularies]]].
               </dd>
               <dt><code>type</code></dt>
@@ -645,7 +645,7 @@ summary templates and of rendered summary output are provided in
             <pre class="example nohighlight"
                  title="Example summary template">
 {
-  "@context": "https://w3id.org/vc/render-method/summary/v1rc1",
+  "@context": "https://www.w3.org/ns/credentials/render-method/summary/v1rc1",
   "type": "ObjectSummary",
   "name": {"jsonPointer": "/credentialSubject/degree/name"},
   "description": [
@@ -684,7 +684,7 @@ summary templates and of rendered summary output are provided in
             <pre class="example nohighlight"
                  title="Example summary output">
 {
-  "@context": "https://w3id.org/vc/render-method/summary/v1rc1",
+  "@context": "https://www.w3.org/ns/credentials/render-method/summary/v1rc1",
   "type": "ObjectSummary",
   "name": "Bachelor of Science and Arts",
   "description": [
@@ -781,7 +781,7 @@ summary templates and of rendered summary output are provided in
     "type": "SuiteRenderMethod",
     "renderSuite": "summary",
     <span class="comment">// the JSON-LD summary template is embedded in the VC</span>
-    "payload": "data:application/ld+json;base64,eyJAY29udGV4dCI6Imh0dHBzOi8vdzNpZC5vcmcvdmMvcmVuZGVyLW1ldGhvZC9zdW1tYXJ5L3YxcmMxIiwidHlwZSI6Ik9iamVjdFN1bW1hcnkiLCJuYW1lIjp7Impzb25Qb2ludGVyIjoiL2NyZWRlbnRpYWxTdWJqZWN0L2RlZ3JlZS9uYW1lIn0sImRlc2NyaXB0aW9uIjoiVW5pdmVyc2l0eSBEZWdyZWUgQ3JlZGVudGlhbCIsImZpZWxkIjpbeyJsYWJlbCI6IlJlY2lwaWVudCIsImpzb25Qb2ludGVyIjoiL2NyZWRlbnRpYWxTdWJqZWN0L25hbWUifV19"
+    "payload": "data:application/ld+json;base64,eyJAY29udGV4dCI6Imh0dHBzOi8vd3d3LnczLm9yZy9ucy9jcmVkZW50aWFscy9yZW5kZXItbWV0aG9kL3N1bW1hcnkvdjFyYzEiLCJ0eXBlIjoiT2JqZWN0U3VtbWFyeSIsIm5hbWUiOnsianNvblBvaW50ZXIiOiIvY3JlZGVudGlhbFN1YmplY3QvZGVncmVlL25hbWUifSwiZGVzY3JpcHRpb24iOiJVbml2ZXJzaXR5IERlZ3JlZSBDcmVkZW50aWFsIiwiZmllbGQiOlt7ImxhYmVsIjoiUmVjaXBpZW50IiwianNvblBvaW50ZXIiOiIvY3JlZGVudGlhbFN1YmplY3QvbmFtZSJ9XX0="
   }
 }
           </pre>
@@ -1744,15 +1744,15 @@ confined, "sandboxed" environment, or the `static` suite.
 
     <p>
 A summary object, as used by the `summary` render suite, includes the
-`https://w3id.org/vc/render-method/summary/v1rc1` context as the value of
+`https://www.w3.org/ns/credentials/render-method/summary/v1rc1` context as the value of
 `@context`. It MUST NOT include any other context that redefines the terms
 defined by it.
     </p>
 
     <p class="warning" title="Release candidate context URL">
-The context URL `https://w3id.org/vc/render-method/summary/v1rc1` is a release
+The context URL `https://www.w3.org/ns/credentials/render-method/summary/v1rc1` is a release
 candidate URL. It is used for development only, and is expected to be replaced
-by `https://w3id.org/vc/render-method/summary/v1` before this specification is
+by `https://www.w3.org/ns/credentials/render-method/summary/v1` before this specification is
 published as a Recommendation, at which point only the latter will be
 conformant.
     </p>
@@ -1761,7 +1761,7 @@ conformant.
       <h3>Context</h3>
       <p>
 The following JSON-LD context, available at
-`https://w3id.org/vc/render-method/summary/v1rc1`, is generated from the
+`https://www.w3.org/ns/credentials/render-method/summary/v1rc1`, is generated from the
 vocabulary source in
 <a href="vocabulary/vocabulary.yml"><code>vocabulary/vocabulary.yml</code></a>
 and is stored in
