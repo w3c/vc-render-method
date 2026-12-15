@@ -853,48 +853,11 @@ best matches the user's preferred language.
 }
             </pre>
 
-    <p>
-      In the example below, the JSON payload is embedded directly in the
-      [=verifiable credential=] as a `data:` URL [[RFC2397]].
-    </p>
-
-    <pre class="example nohighlight"
-          title="Basic usage of the 'summary' render suite">
-{
-  <span class="comment">...</span>
-  "renderMethod": {
-    "type": "SuiteRenderMethod",
-    "renderSuite": "summary",
-    <span class="comment">// the JSON payload is embedded in the VC</span>
-    "payload": "data:application/json;base64,eyJuYW1lIjogIi9jcmVkZW50aWFsU3ViamVjdC9kZWdyZWUvbmFtZSIsICJkZXNjcmlwdGlvbiI6ICJVbml2ZXJzaXR5IERlZ3JlZSBDcmVkZW50aWFsIiwgImZpZWxkcyI6IFt7ImxhYmVsIjogIlJlY2lwaWVudCIsICJ2YWx1ZSI6ICIvY3JlZGVudGlhbFN1YmplY3QvbmFtZSJ9XX0="
-  }
-}
-          </pre>
-
           <p>
-            The next example links to the JSON payload on the Web and secures it against
-            modification by using the `digestMultibase` property.
-          </p>
-
-          <pre class="example nohighlight"
-               title="A remotely hosted JSON payload for a summary render payload">
-{
-<span class="comment">...</span>
-"renderMethod": {
-  "type": "SuiteRenderMethod",
-  "renderSuite": "summary",
-  "payload": {
-    <span class="comment">// this JSON payload is fetched from the Web</span>
-    "id": "https://degree.example/credential-payloads/bachelors.json",
-    "mediaType": "application/json",
-    "digestMultibase": "zQmerWC85Wg6wFl9znFCwYxApG270iEu5h6JqWAPdhyxz2dR"
-  }
-}
-          </pre>
-
-          <p>
-            The next example links to the rendering payload on the Web and secures it
-            using the `digestMultibase` property:
+            A render method can itself be hosted on the Web. In the next example,
+            the credential references the whole render method by URL, without an
+            inline `payload`. The `digestMultibase` property secures the render
+            method against modification.
           </p>
 
           <pre class="example nohighlight"
