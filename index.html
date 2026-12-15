@@ -998,19 +998,43 @@ of an error.
         <p>
 An `html` render method does not declare the languages that it supports. The
 [=payload code=] selects a language when it runs. An issuer SHOULD provide a
-single HTML payload that handles every language it supports.
+single HTML payload that handles every language it supports. Because the
+language is selected inside the payload, the user's language preference is
+not revealed to the issuer or to the server that hosts the payload.
         </p>
         <p>
-The [=host page=] MUST set the `lang` attribute of the `html` element of the
-[=wrapper code=] to the user's preferred language, expressed as a [[BCP47]]
-language tag. A wallet that has its own language setting uses that setting.
-Otherwise, the [=host page=] uses the preferred language of the user agent.
+The [=host page=] MUST pass the user's
+<a href="https://www.w3.org/TR/i18n-glossary/#dfn-language-priority-list">language
+priority list</a> to the [=payload code=]. This is an ordered list of
+[[BCP47]] language tags, with the most preferred language first. The
+[=host page=] passes it in two ways:
+        </p>
+        <ul>
+          <li>
+It sets the `lang` attribute of the `html` element of the [=wrapper code=] to
+the first entry of the list.
+          </li>
+          <li>
+It adds an HTML data block to the `head` of the [=wrapper code=]. The data
+block is a `script` element whose `name` attribute is `preferred-languages`
+and whose `type` attribute is `application/json`. Its content is the list,
+expressed as a JSON array of strings.
+          </li>
+        </ul>
+        <p>
+How a wallet determines the user's language priority list is not defined by
+this specification.
+        </p>
+        <p class="issue" title="Source of the language priority list">
+The Working Group is discussing where a wallet's language preferences are
+defined, and how they are passed to wallet subsystems, in
+<a href="https://github.com/w3c/vc-data-model/issues/1653">VC Data Model issue
+1653</a>. This section might change to refer to that definition.
         </p>
         <p>
-The [=payload code=] reads the preferred language from the `lang` attribute
-of the document element. If the payload does not support that language, it
-can consult `Navigator.languages` for further preferences. If no preference
-matches, the payload uses a default language of its choice.
+The [=payload code=] reads the list from the data block and uses the first
+entry that it supports. If it supports none of them, the payload uses a
+default language of its choice.
         </p>
         <p>
 The [=wrapper code=] prevents all network requests, so the HTML payload has
@@ -1019,8 +1043,13 @@ data contains [=language value objects=], the [=payload code=] SHOULD select
 among them using the same language preference.
         </p>
         <p>
-The `lang` attribute set by the [=host page=] is the language that was
-requested, which the payload might not support. The [=payload code=] SHOULD
+Values such as dates, times, and numbers SHOULD be formatted when they are
+displayed, using the language that the payload selected. The `Intl` API
+provides this formatting.
+        </p>
+        <p>
+The `lang` attribute set by the [=host page=] is the user's most preferred
+language, which the payload might not support. The [=payload code=] SHOULD
 set the `lang` attribute of its outermost element to the language it
 renders. It SHOULD also set the `dir` attribute when that language is
 written from right to left.
@@ -1325,9 +1354,18 @@ Let `wrapperCode` be an HTML Document with `&lt;meta http-equiv="Content-Securit
 content="default-src data: 'unsafe-inline'"&gt;` in the `&lt;head&gt;`.
         </li>
         <li>
-Set the `lang` attribute of the `html` element of `wrapperCode` to the user's
-preferred language, as described in the Internationalization section of the
-`html` render suite.
+Let `languages` be the user's language priority list, as described in the
+Internationalization section of the `html` render suite.
+        </li>
+        <li>
+Set the `lang` attribute of the `html` element of `wrapperCode` to the first
+entry of `languages`.
+        </li>
+        <li>
+Let `languageBlock` be an HTML Data Block with a `name` of
+`preferred-languages` and a `type` of `application/json`. Set its contents to
+`languages` in stringified JSON format, and insert it into the
+`&lt;head&gt;` of `wrapperCode`.
         </li>
         <li>
 Let `datablock` be an HTML Data Block with a `type` of `application/vc`.

@@ -7,9 +7,9 @@
     };
     const defaultLanguage = 'en';
 
-    // the language set by the host page, then the user agent's preferences
-    const preferred = [document.documentElement.lang, ...navigator.languages]
-      .filter(Boolean)
+    // the language priority list provided by the host page
+    const preferred = JSON.parse(document.querySelector(
+      'head > script[name="preferred-languages"]').innerHTML)
       .map(tag => tag.split('-')[0]);
     const language = preferred.find(tag => tag in labels) ?? defaultLanguage;
 

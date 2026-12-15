@@ -1,7 +1,8 @@
-<html lang="${language}">
+<html lang="${languages[0]}">
   <head>
     <meta http-equiv="content-security-policy" content="default-src data: 'unsafe-inline'">
     <script name="credential" type="application/vc">${JSON.stringify(credential)}</script>
+    <script name="preferred-languages" type="application/json">${JSON.stringify(languages)}</script>
   </head>
   <body>${template}</body>
 </html>
