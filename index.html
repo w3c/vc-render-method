@@ -1306,7 +1306,8 @@ The `static` render suite uses the common render method properties as follows:
             <tr>
               <td>payload</td>
               <td>
-Provides the static binary payload, typically embedded as a `data:` URL.
+Provides the static binary payload. The payload MUST be embedded as a `data:`
+URL [[RFC2397]]. It MUST NOT reference an external resource.
               </td>
             </tr>
             <tr>
