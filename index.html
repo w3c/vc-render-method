@@ -810,7 +810,8 @@ render the HTML payload using the filtered [=verifiable credential=] data.
 Additionally, a [=host page=] SHOULD protect the privacy of any request made
 (for example, dereferencing `payload.id`) by using Oblivious HTTP [[?RFC9458]]
 or other means of disassociating the requesting client from the requested origin
-by using a protecting relay.
+by using a protecting relay. See <a href="#linking-versus-embedding"></a> for
+the trade-offs between linking and embedding payloads.
         </p>
         <p>
 The following terminology is used to describe this environment:
@@ -1457,6 +1458,30 @@ locations or credential data encoded into outbound requests turn each render
 into a tracking or exfiltration signal.
         </li>
       </ol>
+
+      <section>
+        <h4>Linking Versus Embedding</h4>
+        <p>
+A render method can link to its payload, and the payload to the resources it
+uses, or embed them in the [=verifiable credential=], for example as a `data:`
+URL. A linked payload is retrieved when the credential is rendered, so each
+retrieval can reveal to the host that the credential is being displayed. In the
+`html` render suite, the [=wrapper code=] already prevents the payload from
+making network requests once it is loaded; the remaining risk is the retrieval
+of the payload and its resources before that point.
+        </p>
+        <p>
+The choice between linking and embedding, and how to make linked resources
+provide group privacy, are described in
+[[[VC-DATA-MODEL-2.1#linking-versus-embedding|Linking Versus Embedding]]] and
+[[[VC-DATA-MODEL-THREAT-MODEL-2.1#device-tracking-and-fingerprinting|Device
+Tracking and Fingerprinting]]]. Their application to render methods is analyzed
+in
+<a href="threat-model/index.html#t3-tracking-via-payload-and-resource-fetches">
+Tracking via Payload and Resource Fetches</a> in the
+<a href="threat-model/index.html">Render Method Threat Model</a>.
+        </p>
+      </section>
     </section>
 
     <section>
