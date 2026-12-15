@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://w3id.org/vc/render-method/summary/schemas/summary-payload.schema.json",
-  "title": "Summary payload (compacted)",
+  "$id": "https://w3id.org/vc/render-method/summary/schemas/summary-template.schema.json",
+  "title": "Summary template (compacted)",
   "type": "object",
   "required": [
     "@context",

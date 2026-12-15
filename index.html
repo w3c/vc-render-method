@@ -462,13 +462,13 @@ natively support a specific credential type.
           </p>
 
           <p>
-The payload and the rendered output are both JSON-LD documents that share a
-single definition, the summary object, given below. A payload refers to data in
+The summary template and the rendered output are both JSON-LD documents that share a
+single definition, the summary object, given below. A summary template refers to data in
 the target document using an explicit [=pointer object=], defined in
-[[[#summary-object]]]. When processing the payload, each pointer object is evaluated
+[[[#summary-object]]]. When processing the summary template, each pointer object is evaluated
 against the credential data and replaced with the resolved, optionally
 internationalized, value. Both the
-payload and the resulting output MUST conform to the summary object definition.
+summary template and the resulting output MUST conform to the summary object definition.
 Compound data across multiple fields is not supported; each pointer object
 references a single value.
           </p>
@@ -489,16 +489,16 @@ The `summary` render suite uses the common render method properties as follows:
                 <tr>
                   <td>payload</td>
                   <td>
-Provides the summary payload, either embedded as a `data:` URL or referenced as
+Provides the summary template, either embedded as a `data:` URL or referenced as
 a map. The value MUST be, or dereference to, a JSON-LD document that conforms
 to the summary object definition in [[[#summary-object]]]. The media type of
-the payload SHOULD be `application/ld+json`.
+the summary template SHOULD be `application/ld+json`.
                   </td>
                 </tr>
                 <tr>
                   <td>renderProperty</td>
                   <td>
-Not used by this suite. The pointer objects in the summary payload
+Not used by this suite. The pointer objects in the summary template
 determine which properties of the [=verifiable credential=] are exposed.
                   </td>
                 </tr>
@@ -517,7 +517,7 @@ display of the rendered summary.
             <h4>The Summary Object</h4>
             <p>
 A summary object is a JSON-LD document [[JSON-LD11]] whose top-level node has
-the members defined below. The same definition applies to the payload and to
+the members defined below. The same definition applies to the summary template and to
 the rendered output. A summary object refers to data in the target document
 through [=pointer objects=], which are defined below. A pointer object MAY be
 used only where a member below says so. In the rendered output, every pointer
@@ -535,8 +535,8 @@ SHOULD display the value whose language best matches the user's preferences.
             </p>
 
             <p>
-Translations come from two places. Literal text in the payload, such as a
-`label`, is translated in the payload. A value that is resolved through a
+Translations come from two places. Literal text in the summary template, such as a
+`label`, is translated in the summary template. A value that is resolved through a
 pointer comes from the target document in whatever languages that document
 provides, and is passed through to the output unchanged. This specification
 does not translate codes or identifiers found in the target document.
@@ -586,7 +586,7 @@ as an RGB hex string (such as "#AABBCC"), or a [=pointer object=].
               <dt><code>field</code></dt>
               <dd>
 A REQUIRED ordered array of custom data fields, in display order (the context
-defines this term as a JSON-LD `@list`). In a payload, each field is an
+defines this term as a JSON-LD `@list`). In a summary template, each field is an
 object with the following members:
                 <dl>
                   <dt><code>label</code></dt>
@@ -611,7 +611,7 @@ object, it consists of only the `jsonPointer` member.
 In the rendered output, each field's `jsonPointer` member is replaced by a `data`
 member containing the resolved value, which MAY be a string or a
 [=language value object=] (or an array of them). The `label` is
-unchanged. The `data` member MUST NOT appear in a payload: a payload that
+unchanged. The `data` member MUST NOT appear in a summary template: a summary template that
 contains `data` anywhere is invalid, and a processor MUST return an error
 rather than ignore or overwrite it. An output field MUST NOT contain
 `jsonPointer`.
@@ -628,22 +628,22 @@ The rendered output is a compacted summary object and MAY then be processed as
 JSON-LD.
             </p>
             <p>
-A payload SHOULD be validated against the summary object definition above
+A summary template SHOULD be validated against the summary object definition above
 before processing. Non-normative JSON Schemas for the compacted form of
-summary payloads and of rendered summary output are provided in
-[[[#summary-payload-json-schema]]].
+summary templates and of rendered summary output are provided in
+[[[#summary-json-schemas]]].
             </p>
           </section>
 
           <section>
             <h4>Summary Examples</h4>
             <p>
-              The following example shows a valid summary payload with pointer
+              The following example shows a valid summary template with pointer
               objects and multiple languages:
             </p>
 
             <pre class="example nohighlight"
-                 title="Example summary payload">
+                 title="Example summary template">
 {
   "@context": "https://w3id.org/vc/render-method/summary/v1rc1",
   "type": "ObjectSummary",
@@ -740,7 +740,7 @@ summary payloads and of rendered summary output are provided in
             </pre>
 
             <p>
-              a field in the summary payload that points at the degree name:
+              a field in the summary template that points at the degree name:
             </p>
 
             <pre class="example nohighlight"
@@ -753,7 +753,7 @@ summary payloads and of rendered summary output are provided in
 
             <p>
               resolves to a field that carries both translations. The `label`
-              is a literal from the payload, whereas the `data` comes from the
+              is a literal from the summary template, whereas the `data` comes from the
               credential:
             </p>
 
@@ -769,7 +769,7 @@ summary payloads and of rendered summary output are provided in
             </pre>
 
     <p>
-      In the example below, the JSON-LD payload is embedded directly in the
+      In the example below, the JSON-LD summary template is embedded directly in the
       [=verifiable credential=] as a `data:` URL [[RFC2397]].
     </p>
 
@@ -780,26 +780,26 @@ summary payloads and of rendered summary output are provided in
   "renderMethod": {
     "type": "SuiteRenderMethod",
     "renderSuite": "summary",
-    <span class="comment">// the JSON-LD payload is embedded in the VC</span>
+    <span class="comment">// the JSON-LD summary template is embedded in the VC</span>
     "payload": "data:application/ld+json;base64,eyJAY29udGV4dCI6Imh0dHBzOi8vdzNpZC5vcmcvdmMvcmVuZGVyLW1ldGhvZC9zdW1tYXJ5L3YxcmMxIiwidHlwZSI6Ik9iamVjdFN1bW1hcnkiLCJuYW1lIjp7Impzb25Qb2ludGVyIjoiL2NyZWRlbnRpYWxTdWJqZWN0L2RlZ3JlZS9uYW1lIn0sImRlc2NyaXB0aW9uIjoiVW5pdmVyc2l0eSBEZWdyZWUgQ3JlZGVudGlhbCIsImZpZWxkIjpbeyJsYWJlbCI6IlJlY2lwaWVudCIsImpzb25Qb2ludGVyIjoiL2NyZWRlbnRpYWxTdWJqZWN0L25hbWUifV19"
   }
 }
           </pre>
 
           <p>
-            The next example links to the JSON-LD payload on the Web and secures it against
+            The next example links to the JSON-LD summary template on the Web and secures it against
             modification by using the `digestMultibase` property.
           </p>
 
           <pre class="example nohighlight"
-               title="A remotely hosted JSON-LD payload for a summary render payload">
+               title="A remotely hosted JSON-LD summary template">
 {
 <span class="comment">...</span>
 "renderMethod": {
   "type": "SuiteRenderMethod",
   "renderSuite": "summary",
   "payload": {
-    <span class="comment">// this JSON-LD payload is fetched from the Web</span>
+    <span class="comment">// this JSON-LD summary template is fetched from the Web</span>
     "id": "https://degree.example/credential-payloads/bachelors.jsonld",
     "mediaType": "application/ld+json",
     "digestMultibase": "zQmerWC85Wg6wFl9znFCwYxApG270iEu5h6JqWAPdhyxz2dR"
@@ -1296,22 +1296,22 @@ for rendering methods.
     </p>
 
     <section>
-      <h4>Summary Payload Processing</h4>
+      <h4>Summary Template Processing</h4>
       <p>
-        When processing a summary payload, the following steps MUST be
+        When processing a summary template, the following steps MUST be
         performed:
       </p>
 
       <ol class="algorithm">
         <li>
-          Validate the payload against the summary object definition in
+          Validate the summary template against the summary object definition in
           [[[#summary-object]]], including the requirement that its
           `@context` is the summary context and that it contains no `data`
           member. If validation fails, processing MUST stop and an error MUST
           be returned.
         </li>
         <li>
-          For each [=pointer object=] in the payload, including each entry of
+          For each [=pointer object=] in the summary template, including each entry of
           `field`:
           <ol class="algorithm">
             <li>
@@ -1332,7 +1332,7 @@ for rendering methods.
               value as `null`, or signal an error.
             </li>
           </ol>
-          Strings and language value objects in the payload are literals and
+          Strings and language value objects in the summary template are literals and
           are left unchanged.
         </li>
         <li>
@@ -1344,7 +1344,7 @@ for rendering methods.
 
       <p>
         Note that compound data across multiple fields is not supported. Each field
-        in the payload references a single JSON pointer that resolves to a single
+        in the summary template references a single JSON pointer that resolves to a single
         value from the credential.
       </p>
 
@@ -1798,27 +1798,27 @@ Implementers are urged to read Section
     </section>
   </section>
 
-  <section class="appendix informative" id="summary-payload-json-schema">
+  <section class="appendix informative" id="summary-json-schemas">
     <h2>Summary JSON Schemas</h2>
     <p>
 The following JSON Schema implements the summary object rules defined in
 [[[#summary-object]]], as they apply to the compacted form of summary
-payloads, in which data is referenced by pointer objects and field `jsonPointer`
+summary templates, in which data is referenced by pointer objects and field `jsonPointer`
 members. The schema is also available as
-<a href="schemas/summary-payload.schema.json"><code>schemas/summary-payload.schema.json</code></a>.
+<a href="schemas/summary-template.schema.json"><code>schemas/summary-template.schema.json</code></a>.
 This schema is non-normative.
     </p>
 
     <pre class="example nohighlight"
-         title="JSON Schema for summary payloads"
-         data-include="schemas/summary-payload.schema.json"
+         title="JSON Schema for summary templates"
+         data-include="schemas/summary-template.schema.json"
          data-include-format="text">
     </pre>
 
     <p>
 The following JSON Schema applies to the compacted form of a rendered summary
 output, in which every pointer object has been replaced by its resolved value.
-It differs from the payload schema in that pointer objects are not allowed,
+It differs from the summary template schema in that pointer objects are not allowed,
 each field has a `data` instead of a `jsonPointer`, and field values are a string,
 a language value object, or an array of them. The schema is also available as
 <a href="schemas/summary-output.schema.json"><code>schemas/summary-output.schema.json</code></a>.
