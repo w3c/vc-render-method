@@ -1,0 +1,24 @@
+{
+    "@context": {
+        "@protected": true,
+        "id": "@id",
+        "type": "@type",
+        "CredentialSummary": "https://www.w3.org/ns/credentials/render-method/summary#CredentialSummary",
+        "name": "https://www.w3.org/ns/credentials/render-method/summary#name",
+        "description": "https://www.w3.org/ns/credentials/render-method/summary#description",
+        "icon": "https://www.w3.org/ns/credentials/render-method/summary#icon",
+        "theme": "https://www.w3.org/ns/credentials/render-method/summary#theme",
+        "primaryColor": "https://www.w3.org/ns/credentials/render-method/summary#primaryColor",
+        "accentColor": "https://www.w3.org/ns/credentials/render-method/summary#accentColor",
+        "fields": {
+            "@id": "https://www.w3.org/ns/credentials/render-method/summary#field",
+            "@container": "@list"
+        },
+        "label": "http://www.w3.org/2000/01/rdf-schema#label",
+        "data": "https://www.w3.org/ns/credentials/render-method/summary#data",
+        "jsonPointer": {
+            "@id": "https://www.w3.org/ns/credentials/render-method/summary#jsonPointer",
+            "@type": "http://www.w3.org/2001/XMLSchema#string"
+        }
+    }
+}

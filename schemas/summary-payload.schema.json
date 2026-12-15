@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://w3id.org/vc/render-method/summary/schemas/summary-payload.schema.json",
+  "title": "Summary payload (compacted)",
+  "type": "object",
+  "required": [
+    "@context",
+    "type",
+    "name",
+    "description",
+    "fields"
+  ],
+  "properties": {
+    "@context": {
+      "const": "https://w3id.org/vc/render-method/summary/v1rc1"
+    },
+    "type": {
+      "const": "CredentialSummary"
+    },
+    "name": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/languageCapable"
+        },
+        {
+          "$ref": "#/$defs/pointerObject"
+        }
+      ]
+    },
+    "description": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/languageCapable"
+        },
+        {
+          "$ref": "#/$defs/pointerObject"
+        }
+      ]
+    },
+    "icon": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/pointerObject"
+        }
+      ]
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "primaryColor": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/pointerObject"
+            }
+          ]
+        },
+        "accentColor": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/pointerObject"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "jsonPointer"
+        ],
+        "properties": {
+          "label": {
+            "$ref": "#/$defs/languageCapable"
+          },
+          "jsonPointer": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "pointerObject": {
+      "type": "object",
+      "required": [
+        "jsonPointer"
+      ],
+      "properties": {
+        "jsonPointer": {
+          "type": "string",
+          "description": "A JSON pointer (RFC 6901)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "languageValueObject": {
+      "type": "object",
+      "required": [
+        "@value"
+      ],
+      "properties": {
+        "@value": {
+          "type": "string"
+        },
+        "@language": {
+          "type": "string",
+          "description": "BCP 47 language tag"
+        },
+        "@direction": {
+          "enum": [
+            "ltr",
+            "rtl",
+            null
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "languageCapable": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/languageValueObject"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/languageValueObject"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

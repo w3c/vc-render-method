@@ -1,0 +1,21 @@
+name: Lint Vocabulary
+on:
+  pull_request:
+    paths:
+    - 'vocabulary/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup environment
+        uses: actions/checkout@v4
+      - name: Setup node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lint vocabulary and check the committed context is current
+        run: |
+          npm install yml2vocab
+          ./node_modules/.bin/yml2vocab -c -v vocabulary/vocabulary.yml -t vocabulary/template.html
+          diff vocabulary/vocabulary.context.jsonld vocabulary/v1rc1.jsonld
