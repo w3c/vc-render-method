@@ -65,8 +65,14 @@ property:
   - id: field
     label: Field
     defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
-    comment: The ordered fields of an <a href="#ObjectSummary">Object Summary</a>. In JSON-LD the term is an ordered list.
-    container: list
+    comment: The fields of an <a href="#ObjectSummary">Object Summary</a>. The fields are unordered; use <a href="#displayField">displayField</a> to select and order the fields that are displayed.
+    container: set
+
+  - id: displayField
+    label: Display field
+    defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
+    comment: An ordered array of JSON Pointers [[RFC6901]] into the document being summarized, each identical to the <a href="#jsonPointer">JSON Pointer</a> of one field of the same <a href="#ObjectSummary">Object Summary</a>. Only the referenced fields are displayed, in the order given; if absent, every field is displayed. The value is an <code>rdf:JSON</code> literal.
+    range: rdf:JSON
 
   - id: rdfs:label
     known_as: label

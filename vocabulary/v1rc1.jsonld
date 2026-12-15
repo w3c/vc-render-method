@@ -16,7 +16,11 @@
         "accentColor": "https://www.w3.org/ns/credentials/render-method/summary#accentColor",
         "field": {
             "@id": "https://www.w3.org/ns/credentials/render-method/summary#field",
-            "@container": "@list"
+            "@container": "@set"
+        },
+        "displayField": {
+            "@id": "https://www.w3.org/ns/credentials/render-method/summary#displayField",
+            "@type": "@json"
         },
         "label": "http://www.w3.org/2000/01/rdf-schema#label",
         "data": "https://www.w3.org/ns/credentials/render-method/summary#data",

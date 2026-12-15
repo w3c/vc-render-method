@@ -453,7 +453,7 @@ suite values are plain strings or URLs, is still under discussion.
 The `summary` render suite uses [[JSON-LD11]] documents to provide a
 presentation "layer" for another JSON or JSON-LD document, typically a
 [=verifiable credential=]. The summary document supplies labels, colors, an
-icon, and an ordered list of fields, each of which points at a value in the
+icon, and a list of fields, each of which points at a value in the
 target document. This enables wallets to display credentials in a responsive
 layout with specific data highlighted and configurable additional fields. Wallets
 that implement this method can render the standardized output in their own UI
@@ -585,9 +585,11 @@ as an RGB hex string (such as "#AABBCC"), or a [=pointer object=].
               </dd>
               <dt><code>field</code></dt>
               <dd>
-A REQUIRED ordered array of custom data fields, in display order (the context
-defines this term as a JSON-LD `@list`). In a summary template, each field is an
-object with the following members:
+A REQUIRED array of custom data fields. The context defines this term as a
+JSON-LD `@set`, so the order of the array has no RDF meaning; `displayField`
+selects the fields to display and the order to display them in. The
+`jsonPointer` values of the entries MUST be unique. In a summary template, each field
+is an object with the following members:
                 <dl>
                   <dt><code>label</code></dt>
                   <dd>
@@ -608,13 +610,28 @@ An object that has a `jsonPointer` member is a <dfn>pointer object</dfn>. Each
 entry of `field` is a pointer object that also has a `label`. Where `name`,
 `description`, `icon`, `primaryColor`, or `accentColor` accepts a pointer
 object, it consists of only the `jsonPointer` member.
-In the rendered output, each field's `jsonPointer` member is replaced by a `data`
-member containing the resolved value, which MAY be a string or a
-[=language value object=] (or an array of them). The `label` is
-unchanged. The `data` member MUST NOT appear in a summary template: a summary template that
-contains `data` anywhere is invalid, and a processor MUST return an error
-rather than ignore or overwrite it. An output field MUST NOT contain
-`jsonPointer`.
+In the rendered output, each field keeps its `label` and `jsonPointer`, and gains
+a `data` member containing the resolved value, which MAY be a string or a
+[=language value object=] (or an array of them). The `jsonPointer` is kept so
+that `displayField` can continue to refer to the field. The `data` member MUST
+NOT appear in a summary template: a summary template that contains `data` anywhere is invalid,
+and a processor MUST return an error rather than ignore or overwrite it.
+              </dd>
+              <dt><code>displayField</code></dt>
+              <dd>
+An OPTIONAL non-empty array of JSON Pointers [[RFC6901]] that selects the
+fields to display, and the order in which to display them. Each pointer is a
+pointer into the target document, and MUST be identical to the `jsonPointer`
+of exactly one entry of `field`. A pointer MUST NOT be repeated. The `field`
+array MAY contain entries whose `jsonPointer` is not listed; those fields are
+not displayed, but remain part of the document so that their labels, including
+translations, and data stay available to other uses, such as debugging views,
+screen readers, or other render methods that refer to them. When
+`displayField` is absent, every entry of `field` is displayed, in the order
+the entries appear in the array. The context defines this term as a JSON-LD
+`@json` value, so the array is preserved as written and its order is
+significant. Entries are not pointer objects and are not resolved; the
+restrictions on `jsonPointer` above also apply to them.
               </dd>
             </dl>
 
@@ -659,6 +676,10 @@ summary templates and of rendered summary output are provided in
   },
   "field": [
     {
+      "label": "Credential ID",
+      "jsonPointer": "/id"
+    },
+    {
       "label": [
         {"@value": "Recipient", "@language": "en"},
         {"@value": "Bénéficiaire", "@language": "fr"}
@@ -673,12 +694,19 @@ summary templates and of rendered summary output are provided in
       "label": "Issue Date",
       "jsonPointer": "/validFrom"
     }
+  ],
+  "displayField": [
+    "/credentialSubject/name",
+    "/credentialSubject/degree/type",
+    "/validFrom"
   ]
 }
             </pre>
 
             <p>
-              The following example shows the corresponding rendered output:
+              The following example shows the corresponding rendered output. The
+              "Credential ID" field is not listed in `displayField`, so it is
+              not displayed, but its label and data remain available:
             </p>
 
             <pre class="example json"
@@ -698,20 +726,33 @@ summary templates and of rendered summary output are provided in
   },
   "field": [
     {
+      "label": "Credential ID",
+      "jsonPointer": "/id",
+      "data": "https://example.edu/credentials/3732"
+    },
+    {
       "label": [
         {"@value": "Recipient", "@language": "en"},
         {"@value": "Bénéficiaire", "@language": "fr"}
       ],
+      "jsonPointer": "/credentialSubject/name",
       "data": "Pat Doe"
     },
     {
       "label": "Degree Type",
+      "jsonPointer": "/credentialSubject/degree/type",
       "data": "BachelorDegree"
     },
     {
       "label": "Issue Date",
+      "jsonPointer": "/validFrom",
       "data": "2010-01-01T19:23:24Z"
     }
+  ],
+  "displayField": [
+    "/credentialSubject/name",
+    "/credentialSubject/degree/type",
+    "/validFrom"
   ]
 }
             </pre>
@@ -761,6 +802,7 @@ summary templates and of rendered summary output are provided in
                  title="The resolved field keeps the languages of the value">
 {
   "label": "Degree",
+  "jsonPointer": "/credentialSubject/degree/name",
   "data": [
     {"@value": "Bachelor of Science and Arts", "@language": "en"},
     {"@value": "Licence en sciences et arts", "@language": "fr"}
@@ -1321,8 +1363,8 @@ for rendering methods.
             </li>
             <li>
               If the evaluation succeeds, replace the pointer object with the
-              resolved value (or, for a field, replace its `jsonPointer` member with a
-              `data` member containing the resolved value). If the resolved
+              resolved value (or, for a field, add a `data` member containing
+              the resolved value and keep its `jsonPointer`). If the resolved
               value is neither a string nor a [=language value object=] (or an
               array of them), convert it to a string representation.
             </li>
@@ -1334,6 +1376,11 @@ for rendering methods.
           </ol>
           Strings and language value objects in the summary template are literals and
           are left unchanged.
+        </li>
+        <li>
+          Determine the fields to display, as described in
+          [[[#summary-display-fields]]]. The `field` and `displayField`
+          arrays are not changed by this step.
         </li>
         <li>
           Validate the resulting JSON-LD document against the summary object
@@ -1348,6 +1395,49 @@ for rendering methods.
         value from the credential.
       </p>
 
+    </section>
+
+    <section id="summary-display-fields">
+      <h4>Determining the Fields to Display</h4>
+      <p>
+        Given a summary object, a consumer that displays the summary uses the
+        following steps to produce the ordered list of fields to display:
+      </p>
+
+      <ol class="algorithm">
+        <li>
+          Let <var>byPointer</var> be an empty map. For each entry
+          <var>field</var> of `field`: if <var>byPointer</var> already has an
+          entry for the string value of <var>field</var>'s `jsonPointer`, an
+          error MUST be returned; otherwise, set that entry to <var>field</var>.
+        </li>
+        <li>
+          If the summary object has no `displayField`, return the entries of
+          `field`, in the order they appear in the array.
+        </li>
+        <li>
+          Let <var>displayed</var> be an empty list.
+        </li>
+        <li>
+          For each string <var>pointer</var> in the summary object's
+          `displayField`, in order:
+          <ol class="algorithm">
+            <li>
+              If <var>byPointer</var> has no entry for <var>pointer</var>, or
+              <var>displayed</var> already contains that entry, an error MUST
+              be returned. Pointers are compared as strings and are not
+              evaluated.
+            </li>
+            <li>
+              Append the entry to <var>displayed</var>.
+            </li>
+          </ol>
+        </li>
+        <li>
+          Return <var>displayed</var>. Entries of `field` that are not in
+          <var>displayed</var> MUST NOT be displayed as part of the summary.
+        </li>
+      </ol>
     </section>
 
     <section>
@@ -1806,7 +1896,10 @@ The following JSON Schema implements the summary object rules defined in
 summary templates, in which data is referenced by pointer objects and field `jsonPointer`
 members. The schema is also available as
 <a href="schemas/summary-template.schema.json"><code>schemas/summary-template.schema.json</code></a>.
-This schema is non-normative.
+This schema is non-normative. It cannot express that every entry of
+`displayField` is identical to the `jsonPointer` of exactly one entry of
+`field`, or that those `jsonPointer` values are unique; those rules are
+checked by [[[#summary-display-fields]]].
     </p>
 
     <pre class="example json"
@@ -1819,7 +1912,7 @@ This schema is non-normative.
 The following JSON Schema applies to the compacted form of a rendered summary
 output, in which every pointer object has been replaced by its resolved value.
 It differs from the summary template schema in that pointer objects are not allowed,
-each field has a `data` instead of a `jsonPointer`, and field values are a string,
+each field keeps its `jsonPointer` and gains a `data` member, and field data is a string,
 a language value object, or an array of them. The schema is also available as
 <a href="schemas/summary-output.schema.json"><code>schemas/summary-output.schema.json</code></a>.
 This schema is non-normative.

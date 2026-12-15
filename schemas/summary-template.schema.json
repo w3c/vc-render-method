@@ -92,6 +92,16 @@
         },
         "additionalProperties": false
       }
+    },
+    "displayField": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(/[^/]*)+$",
+        "description": "A JSON Pointer into the target document; identical to the jsonPointer of exactly one entry of field"
+      }
     }
   },
   "additionalProperties": false,
