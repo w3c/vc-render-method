@@ -15,7 +15,7 @@
       "const": "https://w3id.org/vc/render-method/summary/v1rc1"
     },
     "type": {
-      "const": "CredentialSummary"
+      "const": "ObjectSummary"
     },
     "name": {
       "oneOf": [

@@ -3,7 +3,7 @@
         "@protected": true,
         "id": "@id",
         "type": "@type",
-        "CredentialSummary": "https://www.w3.org/ns/credentials/render-method/summary#CredentialSummary",
+        "ObjectSummary": "https://www.w3.org/ns/credentials/render-method/summary#ObjectSummary",
         "name": "https://www.w3.org/ns/credentials/render-method/summary#name",
         "description": "https://www.w3.org/ns/credentials/render-method/summary#description",
         "icon": "https://www.w3.org/ns/credentials/render-method/summary#icon",

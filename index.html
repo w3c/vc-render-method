@@ -455,7 +455,7 @@ presentation "layer" for another JSON or JSON-LD document, typically a
 [=verifiable credential=]. The summary document supplies labels, colors, an
 icon, and an ordered list of fields, each of which points at a value in the
 target document. This enables wallets to display credentials in a responsive
-layout with key data highlighted and configurable additional fields. Wallets
+layout with specific data highlighted and configurable additional fields. Wallets
 that implement this method can render the standardized output in their own UI
 designs, allowing credentials to be displayed even when a wallet doesn't
 natively support a specific credential type.
@@ -467,7 +467,8 @@ single definition, the summary object, given below. A payload refers to data in
 the target document using an explicit [=pointer object=]: an object with a
 `jsonPointer` member whose value is a JSON pointer string (as specified in
 [[[RFC6901]]]). When processing the payload, each pointer object is evaluated
-against the credential data and replaced with the resolved value. Both the
+against the credential data and replaced with the resolved, optionally
+internationalized, value. Both the
 payload and the resulting output MUST conform to the summary object definition.
 Compound data across multiple fields is not supported; each pointer object
 references a single value.
@@ -536,10 +537,6 @@ by `https://w3id.org/vc/render-method/summary/v1` before this specification is
 published as a Recommendation, at which point only the latter will be
 conformant.
             </p>
-            <p class="issue" title="Type name">
-The type name `CredentialSummary` is a placeholder pending working group
-review.
-            </p>
           </section>
 
           <section id="summary-object">
@@ -555,57 +552,60 @@ object with a `jsonPointer` member:
             <dl>
               <dt><code>jsonPointer</code></dt>
               <dd>
-A REQUIRED string containing a JSON pointer [[RFC6901]] that references a value
-in the target document, typically a [=verifiable credential=].
+A REQUIRED string containing a JSON Pointer [[RFC6901]] that references a value
+in the target document, typically a [=verifiable credential=]. The pointer MUST
+NOT reference a member of a [=language value object=] (such as `@value`), or
+a single [=language value object=] within an array, because doing so selects
+one language and can discard the language and base direction of the others.
               </dd>
             </dl>
             <p>
-A pointer object MAY be used only in the places marked
-<em>pointer-capable</em> below: `name`, `description`, `icon`,
-`primaryColor`, and `accentColor`. Each entry of `fields` is also a pointer
-object, as described for `fields`. A pointer object anywhere else is an
-error. In the rendered output, every pointer object has been replaced by its
-resolved value.
+A pointer object MAY be used only where a member below says so. In the rendered
+output, every pointer object is replaced by its resolved value.
             </p>
 
             <p>
-Members defined as <dfn data-lt="language-capable">language-capable</dfn> (`name`,
-`description`, and `label`) accept either a string or one or more
-[=language value objects=], as described in the
+A <dfn>language-capable</dfn> value MUST be one or more
+[=strings=] or [=language value objects=], as described in the
 <a data-cite="VC-DATA-MODEL-2.1#language-and-base-direction">Language and
-Base Direction</a> section of the [[[VC-DATA-MODEL-2.1]]] specification. The
-`@language` and `@direction` members of a language value object provide the
-language ([[[BCP47]]]) and base direction ([[[STRING-META]]]) of its
-`@value`. Providing several language value objects with different
-`@language` values allows a single summary document to be displayed in
-multiple languages; a consumer SHOULD select the value whose language best
-matches the user's preferences, falling back to a value without a language.
+Base Direction</a> section of the [[[VC-DATA-MODEL-2.1]]] specification. A
+summary that is to be displayed in more than one language provides each
+translation as a separate language value object, in an array. A consumer
+SHOULD display the value whose language best matches the user's preferences.
+            </p>
+
+            <p>
+Translations come from two places. Literal text in the payload, such as a
+`label`, is translated in the payload. A value that is resolved through a
+pointer comes from the target document in whatever languages that document
+provides, and is passed through to the output unchanged. This specification
+does not translate codes or identifiers found in the target document.
             </p>
 
             <dl>
               <dt><code>@context</code></dt>
               <dd>
-REQUIRED. The summary context, as specified in [[[#summary-context]]].
+REQUIRED. The value MUST be `https://w3id.org/vc/render-method/summary/v1rc1`, as
+specified in [[[#summary-context]]].
               </dd>
               <dt><code>type</code></dt>
               <dd>
-REQUIRED. The value MUST be `CredentialSummary`.
+REQUIRED. The value MUST be `ObjectSummary`.
               </dd>
               <dt><code>name</code></dt>
               <dd>
-REQUIRED, pointer-capable. A [=language-capable=] value, or a pointer object,
-containing the display name for the credential summary.
+REQUIRED. A [=language-capable=] value, or a [=pointer object=], containing the
+display name of the summary.
               </dd>
               <dt><code>description</code></dt>
               <dd>
-REQUIRED, pointer-capable. A [=language-capable=] value, or a pointer object,
-containing the description text for the credential summary.
+REQUIRED. A [=language-capable=] value, or a [=pointer object=], containing the
+description of the summary.
               </dd>
               <dt><code>icon</code></dt>
               <dd>
-OPTIONAL, pointer-capable. A string containing a [=URL=] or `data:` URL
-[[RFC2397]] for an icon or image to display on the summary, or a pointer
-object.
+OPTIONAL. A single [=URL=] or `data:` URL [[RFC2397]], or a [=pointer object=],
+for an icon or image to display on the summary.
               </dd>
               <dt><code>theme</code></dt>
               <dd>
@@ -613,13 +613,13 @@ An OPTIONAL color theme object with the following members:
                 <dl>
                   <dt><code>primaryColor</code></dt>
                   <dd>
-OPTIONAL, pointer-capable. A string containing the primary color for
-backgrounds and highlights, or a pointer object.
+OPTIONAL. A string containing the primary color, for backgrounds and
+highlights, as an RGB hex string (such as "#AABBCC"), or a [=pointer object=].
                   </dd>
                   <dt><code>accentColor</code></dt>
                   <dd>
-OPTIONAL, pointer-capable. A string containing the accent color for highlights
-and emphasis, or a pointer object.
+OPTIONAL. A string containing the accent color, for highlights and emphasis,
+as an RGB hex string (such as "#AABBCC"), or a [=pointer object=].
                   </dd>
                 </dl>
               </dd>
@@ -636,42 +636,29 @@ always a literal; a pointer object is not allowed here.
                   </dd>
                   <dt><code>jsonPointer</code></dt>
                   <dd>
-A REQUIRED string containing a JSON pointer that references the value to
-display.
+A REQUIRED string containing a JSON Pointer [[RFC6901]] that references the
+value to display, subject to the restrictions on `jsonPointer` above.
                   </dd>
                 </dl>
 In the rendered output, each field's `jsonPointer` member is replaced by a `data`
 member containing the resolved value, which MAY be a string or a
-[=language value object=] (or an array of them). The `type` and `label` are unchanged. A
-payload field MUST NOT contain `data`, and an output field MUST NOT contain
+[=language value object=] (or an array of them). The `label` is
+unchanged. The `data` member MUST NOT appear in a payload: a payload that
+contains `data` anywhere is invalid, and a processor MUST return an error
+rather than ignore or overwrite it. An output field MUST NOT contain
 `jsonPointer`.
               </dd>
             </dl>
 
-            <p class="note">
-The per-field `language` and `direction` members of the previous,
-non-JSON-LD summary format are replaced by the `@language` and `@direction`
-members of language value objects.
-            </p>
-
             <p class="note" title="JSON pointers apply to the compacted form only">
-JSON pointer resolution is defined only for the
-<a data-cite="JSON-LD11#compacted-document-form">compacted form</a> of a
-summary object, that is, the JSON exactly as written with the terms and
-`@context` defined in [[[#summary-context]]], and for the compacted form of the
-target document (for a [=verifiable credential=], the JSON as it is issued,
-using its own context terms). Pointers are evaluated on the JSON tree, before
-any JSON-LD processing. If a summary object has been expanded, framed, or
-otherwise transformed, its `jsonPointer` members are keyed by full IRIs and their
-values are wrapped in arrays and value objects, so it no longer has the
-structure this specification describes. The same is true of the target
-document, whose property names and nesting change under expansion, so the
-original pointer paths no longer match. Implementations MUST therefore resolve
-pointers before expansion, and MUST NOT apply JSON-LD expansion or compaction to
-the target document or the payload before doing so. The rendered output is a
-compacted summary object and MAY subsequently be processed as JSON-LD.
+JSON Pointers are evaluated on the
+<a data-cite="JSON-LD11#compacted-document-form">compacted form</a> of the
+summary object and of the target document, as written, before any JSON-LD
+processing. Expansion, framing, or other transformation changes property names
+and nesting, so implementations MUST resolve pointers before such processing.
+The rendered output is a compacted summary object and MAY then be processed as
+JSON-LD.
             </p>
-
             <p>
 A payload SHOULD be validated against the summary object definition above
 before processing. Non-normative JSON Schemas for the compacted form of
@@ -691,7 +678,7 @@ summary payloads and of rendered summary output are provided in
                  title="Example summary payload">
 {
   "@context": "https://w3id.org/vc/render-method/summary/v1rc1",
-  "type": "CredentialSummary",
+  "type": "ObjectSummary",
   "name": {"jsonPointer": "/credentialSubject/degree/name"},
   "description": [
     {"@value": "University Degree Credential", "@language": "en"},
@@ -705,10 +692,10 @@ summary payloads and of rendered summary output are provided in
   "fields": [
     {
       "label": [
-        {"@value": "Institution", "@language": "en"},
-        {"@value": "Établissement", "@language": "fr"}
+        {"@value": "Recipient", "@language": "en"},
+        {"@value": "Bénéficiaire", "@language": "fr"}
       ],
-      "jsonPointer": "/issuer"
+      "jsonPointer": "/credentialSubject/name"
     },
     {
       "label": "Degree Type",
@@ -730,7 +717,7 @@ summary payloads and of rendered summary output are provided in
                  title="Example summary output">
 {
   "@context": "https://w3id.org/vc/render-method/summary/v1rc1",
-  "type": "CredentialSummary",
+  "type": "ObjectSummary",
   "name": "Bachelor of Science and Arts",
   "description": [
     {"@value": "University Degree Credential", "@language": "en"},
@@ -744,10 +731,10 @@ summary payloads and of rendered summary output are provided in
   "fields": [
     {
       "label": [
-        {"@value": "Institution", "@language": "en"},
-        {"@value": "Établissement", "@language": "fr"}
+        {"@value": "Recipient", "@language": "en"},
+        {"@value": "Bénéficiaire", "@language": "fr"}
       ],
-      "data": "Example University"
+      "data": "Pat Doe"
     },
     {
       "label": "Degree Type",
@@ -762,6 +749,57 @@ summary payloads and of rendered summary output are provided in
             </pre>
 
 
+            <p>
+              When a pointer resolves to a value that the target document
+              provides in more than one language, the resolved value is passed
+              through unchanged, including its language and direction. Given a
+              [=verifiable credential=] containing:
+            </p>
+
+            <pre class="example nohighlight"
+                 title="A target document with a value in two languages">
+{
+  <span class="comment">...</span>
+  "credentialSubject": {
+    "degree": {
+      "name": [
+        {"@value": "Bachelor of Science and Arts", "@language": "en"},
+        {"@value": "Licence en sciences et arts", "@language": "fr"}
+      ]
+    }
+  }
+}
+            </pre>
+
+            <p>
+              a field in the summary payload that points at the degree name:
+            </p>
+
+            <pre class="example nohighlight"
+                 title="A field that points at a value in two languages">
+{
+  "label": "Degree",
+  "jsonPointer": "/credentialSubject/degree/name"
+}
+            </pre>
+
+            <p>
+              resolves to a field that carries both translations. The `label`
+              is a literal from the payload, whereas the `data` comes from the
+              credential:
+            </p>
+
+            <pre class="example nohighlight"
+                 title="The resolved field keeps the languages of the value">
+{
+  "label": "Degree",
+  "data": [
+    {"@value": "Bachelor of Science and Arts", "@language": "en"},
+    {"@value": "Licence en sciences et arts", "@language": "fr"}
+  ]
+}
+            </pre>
+
     <p>
       In the example below, the JSON-LD payload is embedded directly in the
       [=verifiable credential=] as a `data:` URL [[RFC2397]].
@@ -775,7 +813,7 @@ summary payloads and of rendered summary output are provided in
     "type": "SuiteRenderMethod",
     "renderSuite": "summary",
     <span class="comment">// the JSON-LD payload is embedded in the VC</span>
-    "payload": "data:application/ld+json;base64,eyJAY29udGV4dCI6Imh0dHBzOi8vdzNpZC5vcmcvdmMvcmVuZGVyLW1ldGhvZC9zdW1tYXJ5L3YxcmMxIiwidHlwZSI6IkNyZWRlbnRpYWxTdW1tYXJ5IiwibmFtZSI6eyJqc29uUG9pbnRlciI6Ii9jcmVkZW50aWFsU3ViamVjdC9kZWdyZWUvbmFtZSJ9LCJkZXNjcmlwdGlvbiI6IlVuaXZlcnNpdHkgRGVncmVlIENyZWRlbnRpYWwiLCJmaWVsZHMiOlt7ImxhYmVsIjoiSW5zdGl0dXRpb24iLCJqc29uUG9pbnRlciI6Ii9pc3N1ZXIifV19"
+    "payload": "data:application/ld+json;base64,eyJAY29udGV4dCI6Imh0dHBzOi8vdzNpZC5vcmcvdmMvcmVuZGVyLW1ldGhvZC9zdW1tYXJ5L3YxcmMxIiwidHlwZSI6Ik9iamVjdFN1bW1hcnkiLCJuYW1lIjp7Impzb25Qb2ludGVyIjoiL2NyZWRlbnRpYWxTdWJqZWN0L2RlZ3JlZS9uYW1lIn0sImRlc2NyaXB0aW9uIjoiVW5pdmVyc2l0eSBEZWdyZWUgQ3JlZGVudGlhbCIsImZpZWxkcyI6W3sibGFiZWwiOiJSZWNpcGllbnQiLCJqc29uUG9pbnRlciI6Ii9jcmVkZW50aWFsU3ViamVjdC9uYW1lIn1dfQ=="
   }
 }
           </pre>
@@ -1301,12 +1339,13 @@ for rendering methods.
         <li>
           Validate the payload against the summary object definition in
           [[[#summary-object]]], including the requirement that its
-          `@context` is the summary context. If validation fails, processing
-          MUST stop and an error MUST be returned.
+          `@context` is the summary context and that it contains no `data`
+          member. If validation fails, processing MUST stop and an error MUST
+          be returned.
         </li>
         <li>
-          For each [=pointer object=] in the payload, that is, each object in a
-          pointer-capable position and each entry of `fields`:
+          For each [=pointer object=] in the payload, including each entry of
+          `fields`:
           <ol class="algorithm">
             <li>
               Evaluate its `jsonPointer` value using the JSON Pointer algorithm
