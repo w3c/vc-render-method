@@ -642,7 +642,7 @@ summary templates and of rendered summary output are provided in
               objects and multiple languages:
             </p>
 
-            <pre class="example nohighlight"
+            <pre class="example json"
                  title="Example summary template">
 {
   "@context": "https://www.w3.org/ns/credentials/render-method/summary/v1rc1",
@@ -681,7 +681,7 @@ summary templates and of rendered summary output are provided in
               The following example shows the corresponding rendered output:
             </p>
 
-            <pre class="example nohighlight"
+            <pre class="example json"
                  title="Example summary output">
 {
   "@context": "https://www.w3.org/ns/credentials/render-method/summary/v1rc1",
@@ -724,10 +724,10 @@ summary templates and of rendered summary output are provided in
               [=verifiable credential=] containing:
             </p>
 
-            <pre class="example nohighlight"
+            <pre class="example jsonc"
                  title="A target document with a value in two languages">
 {
-  <span class="comment">...</span>
+  // ...
   "credentialSubject": {
     "degree": {
       "name": [
@@ -743,7 +743,7 @@ summary templates and of rendered summary output are provided in
               a field in the summary template that points at the degree name:
             </p>
 
-            <pre class="example nohighlight"
+            <pre class="example json"
                  title="A field that points at a value in two languages">
 {
   "label": "Degree",
@@ -757,7 +757,7 @@ summary templates and of rendered summary output are provided in
               credential:
             </p>
 
-            <pre class="example nohighlight"
+            <pre class="example json"
                  title="The resolved field keeps the languages of the value">
 {
   "label": "Degree",
@@ -773,14 +773,14 @@ summary templates and of rendered summary output are provided in
       [=verifiable credential=] as a `data:` URL [[RFC2397]].
     </p>
 
-    <pre class="example nohighlight"
+    <pre class="example jsonc"
           title="Basic usage of the 'summary' render suite">
 {
-  <span class="comment">...</span>
+  // ...
   "renderMethod": {
     "type": "SuiteRenderMethod",
     "renderSuite": "summary",
-    <span class="comment">// the JSON-LD summary template is embedded in the VC</span>
+    // the JSON-LD summary template is embedded in the VC
     "payload": "data:application/ld+json;base64,eyJAY29udGV4dCI6Imh0dHBzOi8vd3d3LnczLm9yZy9ucy9jcmVkZW50aWFscy9yZW5kZXItbWV0aG9kL3N1bW1hcnkvdjFyYzEiLCJ0eXBlIjoiT2JqZWN0U3VtbWFyeSIsIm5hbWUiOnsianNvblBvaW50ZXIiOiIvY3JlZGVudGlhbFN1YmplY3QvZGVncmVlL25hbWUifSwiZGVzY3JpcHRpb24iOiJVbml2ZXJzaXR5IERlZ3JlZSBDcmVkZW50aWFsIiwiZmllbGQiOlt7ImxhYmVsIjoiUmVjaXBpZW50IiwianNvblBvaW50ZXIiOiIvY3JlZGVudGlhbFN1YmplY3QvbmFtZSJ9XX0="
   }
 }
@@ -791,15 +791,15 @@ summary templates and of rendered summary output are provided in
             modification by using the `digestMultibase` property.
           </p>
 
-          <pre class="example nohighlight"
+          <pre class="example jsonc"
                title="A remotely hosted JSON-LD summary template">
 {
-<span class="comment">...</span>
+// ...
 "renderMethod": {
   "type": "SuiteRenderMethod",
   "renderSuite": "summary",
   "payload": {
-    <span class="comment">// this JSON-LD summary template is fetched from the Web</span>
+    // this JSON-LD summary template is fetched from the Web
     "id": "https://degree.example/credential-payloads/bachelors.jsonld",
     "mediaType": "application/ld+json",
     "digestMultibase": "zQmerWC85Wg6wFl9znFCwYxApG270iEu5h6JqWAPdhyxz2dR"
@@ -812,12 +812,12 @@ summary templates and of rendered summary output are provided in
             using the `digestMultibase` property:
           </p>
 
-          <pre class="example nohighlight"
+          <pre class="example jsonc"
                title="A remotely hosted 'summary' render method">
 {
-<span class="comment">...</span>
+// ...
 "renderMethod": {
-  <span class="comment">// this render method is fetched from the Web</span>
+  // this render method is fetched from the Web
   "id": "https://degrees.example/bachelors-card.jsonld",
   "mediaType": "application/ld+json",
   "type": "SuiteRenderMethod",
@@ -1769,7 +1769,7 @@ and is stored in
 The terms it defines are
 <a data-cite="JSON-LD11#protected-term-definitions">protected</a>.
       </p>
-      <pre class="example nohighlight"
+      <pre class="example json"
            title="The summary context (vocabulary/v1rc1.jsonld)"
            data-include="vocabulary/v1rc1.jsonld"
            data-include-format="text">
@@ -1809,7 +1809,7 @@ members. The schema is also available as
 This schema is non-normative.
     </p>
 
-    <pre class="example nohighlight"
+    <pre class="example json"
          title="JSON Schema for summary templates"
          data-include="schemas/summary-template.schema.json"
          data-include-format="text">
@@ -1825,7 +1825,7 @@ a language value object, or an array of them. The schema is also available as
 This schema is non-normative.
     </p>
 
-    <pre class="example nohighlight"
+    <pre class="example json"
          title="JSON Schema for compacted summary output"
          data-include="schemas/summary-output.schema.json"
          data-include-format="text">
