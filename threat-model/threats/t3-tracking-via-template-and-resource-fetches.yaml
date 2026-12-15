@@ -1,5 +1,5 @@
 id: T3
-name: Tracking via Template and Resource Fetches
+name: Tracking via Payload and Resource Fetches
 elements: [P3, F1, O1, S1, E1, C1]
 tags: [privacy]
 taxonomyName: STRIDE
@@ -40,20 +40,19 @@ response:
       blocking network access during rendering closes the linked-resource
       exfiltration vector for content loaded while the template runs.
   - id: R2
-    name: Embed, Cache, or Relay Template Retrieval
+    name: Link to Shared Payloads or Embed
     type: Reduce
     description: >-
-      Where the retrieval of a template cannot be avoided, the requester
-      protects it rather than revealing each render to the host. The
-      specification's Linking Versus Embedding and Phone-Home Mitigations
-      sections state that linked template references SHOULD be aggressively
-      cached on the client (keyed by URL and digest) so that a template is
-      fetched at most once, and that retrieval SHOULD be performed through
-      Oblivious HTTP or a similar relay that disassociates the requester from
-      the requested origin. An issuer that prioritizes offline use and
-      unlinkability embeds the template and its resources in the credential,
-      accepting the increase in credential size. Trusted template directories
-      and shared cacheable URLs further reduce presentation-time contact with
-      an issuer-controlled origin. The general responses in
+      Where a payload or its resources are linked, the [=E1|issuer=] uses
+      locations and content shared by many credentials, so that a retrieval
+      reveals only that one of those credentials is being rendered. Such
+      resources provide group privacy, can be fetched once and cached, or
+      obtained ahead of time from a trusted directory, and keep credentials
+      small, so linking to them is preferred. A payload or resource that is
+      unique to a person or to a credential does not provide group privacy, and
+      the issuer embeds it in the credential instead, accepting the increase in
+      credential size. Where a retrieval still occurs, the requester performs it
+      through Oblivious HTTP or a similar relay that disassociates the requester
+      from the requested origin. These responses are described in general in
       [[[VC-DATA-MODEL-THREAT-MODEL-2.1#device-tracking-and-fingerprinting|Device
-      Tracking and Fingerprinting]]] apply here as well.
+      Tracking and Fingerprinting]]].
