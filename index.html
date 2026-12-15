@@ -380,7 +380,9 @@ An OPTIONAL [=list=] of [=string=] values that each conform to the
 [[[RFC6901]]] syntax that specifies which properties from the [=verifiable
 credential=] are exposed when using this specific render method. If
 `renderProperty` is not provided, the entire [=verifiable credential=] is
-presumed to be shared when the render method is used.
+presumed to be shared when the render method is used. A wallet can describe
+these properties to the user as specified in
+[[[#describing-rendered-properties]]].
               </td>
             </tr>
             <tr>
@@ -1316,7 +1318,8 @@ for transmission over a wireless NFC channel.
               <td>renderProperty</td>
               <td>
 MAY be provided to limit which [=verifiable credential=] data is represented
-in the rendered payload.
+in the rendered payload. A wallet can describe these properties to the user
+as specified in [[[#describing-rendered-properties]]].
               </td>
             </tr>
             <tr>
@@ -1393,6 +1396,90 @@ for rendering methods.
         value from the credential.
       </p>
 
+    </section>
+
+    <section id="describing-rendered-properties">
+      <h4>Describing Rendered Properties</h4>
+      <p>
+Before using a render method, a wallet might show the user which properties
+of the [=verifiable credential=] the method exposes. The values of
+`renderProperty` are JSON pointers and are not suitable for display. A wallet
+can take localized labels for them from a `summary` render method in the same
+[=verifiable credential=].
+      </p>
+      <p>
+To describe an entry of `renderProperty`, a wallet SHOULD perform the
+following steps:
+      </p>
+
+      <ol class="algorithm">
+        <li>
+Retrieve the payload of each render method in the [=verifiable credential=]
+whose `renderSuite` is `summary`, in order.
+        </li>
+        <li>
+Find the first field object whose `value` is the same [=string=] as the
+`renderProperty` entry. The comparison is exact and case-sensitive.
+        </li>
+        <li>
+If a field is found, use its `label` to describe the entry. Select the
+language as described in [[[#summary-internationalization]]].
+        </li>
+        <li>
+If no field is found, the behavior is implementation-specific. A wallet MAY
+display the JSON pointer itself.
+        </li>
+      </ol>
+
+      <p>
+An entry that references an object or an array, such as `/credentialSubject`,
+matches only a field with that same pointer. It does not match fields that
+reference its members.
+      </p>
+      <p>
+An issuer that provides a render method with `renderProperty` SHOULD also
+provide a `summary` render method whose fields include every `renderProperty`
+entry. A wallet that expects to use a render method offline SHOULD retrieve
+the summary payload when it stores the [=verifiable credential=].
+      </p>
+      <p>
+In the following example, a student ID credential has a `summary` render
+method and a `static` render method that sends the student number over NFC.
+      </p>
+
+      <pre class="example nohighlight"
+           title="A static render method described by a summary render method">
+{
+  <span class="comment">...</span>
+  "renderMethod": [{
+    "type": "SuiteRenderMethod",
+    "renderSuite": "summary",
+    "payload": {
+      "id": "https://university.example/credential-payloads/student-id.json",
+      "mediaType": "application/json",
+      "digestMultibase": "uEiAOBlD4666n9IJvmZAI3R7w38GLlwV2PYT2DAtunYP1cA"
+    }
+  }, {
+    "type": "SuiteRenderMethod",
+    "renderSuite": "static",
+    "deliveryMode": "nfc",
+    "name": [
+      { "@value": "Tap to send", "@language": "en" },
+      { "@value": "Toucher pour envoyer", "@language": "fr" }
+    ],
+    "payload": "data:application/octet-stream;base64,2QZkpQGDG...G8XJWnROcY4Biw",
+    <span class="comment">// only the student number is transmitted over NFC</span>
+    "renderProperty": ["/credentialSubject/studentId"]
+  }]
+}
+      </pre>
+
+      <p>
+The summary payload has a field whose `value` is
+`/credentialSubject/studentId`. Its `label` is "Student number" in English
+and "Numéro d'étudiant" in French. A wallet set to French can tell the user
+that the tap sends the "Numéro d'étudiant".
+      </p>
     </section>
 
     <section>
