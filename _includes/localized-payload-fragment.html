@@ -1,0 +1,34 @@
+<div id="card">
+  <script>
+    // every translation is bundled in the payload
+    const labels = {
+      en: {name: 'Name'},
+      fr: {name: 'Nom'}
+    };
+    const defaultLanguage = 'en';
+
+    // the language priority list provided by the host page
+    const preferred = JSON.parse(document.querySelector(
+      'head > script[name="preferred-languages"]').innerHTML)
+      .map(tag => tag.split('-')[0]);
+    const language = preferred.find(tag => tag in labels) ?? defaultLanguage;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const credential = JSON.parse(document.querySelector(
+        'head > script[name="credential"]').innerHTML);
+
+      // mark the content with the language actually rendered
+      document.querySelector('#card').lang = language;
+      document.querySelector('#name-label').innerText = labels[language].name;
+      document.querySelector('#credentialSubject-name').innerText =
+        credential.credentialSubject.name;
+
+      window.renderMethodReady();
+    });
+  </script>
+
+  <p>
+    <span id="name-label"></span>:
+    <span id="credentialSubject-name"></span>
+  </p>
+</div>
