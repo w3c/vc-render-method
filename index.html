@@ -517,6 +517,26 @@ the `label` and `value` members of field objects. In the rendered output,
 every JSON pointer has been replaced by its resolved value.
             </p>
 
+            <p>
+Several members below hold a text value. A <dfn>text value</dfn> is a
+[=string=], a [=language value object=], or an array of these. A
+[=language value object=] is a JSON object with a `@value` member that holds
+the text. It can also have a `@language` member that holds the language tag
+of the text and a `@direction` member that holds its base direction. These
+members are described in the
+<a data-cite="VC-DATA-MODEL-2.1#language-and-base-direction">Language and
+Base Direction</a> section of the [[[VC-DATA-MODEL-2.1]]] specification. A
+plain [=string=] is text with no language or direction information.
+            </p>
+
+            <pre class="example nohighlight"
+                 title="A text value in two languages">
+[
+  { "@value": "Program", "@language": "en" },
+  { "@value": "برنامج", "@language": "ar", "@direction": "rtl" }
+]
+            </pre>
+
             <dl>
               <dt><code>name</code></dt>
               <dd>
@@ -573,7 +593,7 @@ more [=strings=] or [=language value objects=] as described in the
 <a data-cite="VC-DATA-MODEL-2.1#language-and-base-direction">Language and
 Base Direction</a> section of the [[[VC-DATA-MODEL-2.1]]] specification. In
 a payload, the value MUST be a JSON pointer string (for example,
-<code>"/issuer"</code>).
+<code>"/credentialSubject/name"</code>).
                   </dd>
                 </dl>
               </dd>
@@ -583,6 +603,34 @@ a payload, the value MUST be a JSON pointer string (for example,
 A payload SHOULD be validated against the summary object definition above
 before processing. A non-normative JSON Schema for summary payloads is
 provided in [[[#summary-payload-json-schema]]].
+            </p>
+          </section>
+
+          <section id="summary-internationalization">
+            <h4>Internationalization</h4>
+            <p>
+The `name` and `description` suite properties, and the `label` and `value`
+members of each field, hold [=text values=] as defined in [[[#summary-object]]].
+            </p>
+            <p>
+Literal text in a payload, such as a field label, is translated in the payload
+itself. Text referenced by a JSON pointer is taken from the
+[=verifiable credential=]. It is available in more than one language only if
+the credential expresses it that way. Translating codes or identifiers found
+in the credential is out of scope for this suite.
+            </p>
+            <p>
+A JSON pointer string MUST NOT appear inside a [=language value object=]. A
+JSON pointer that resolves to a [=text value=] in the
+[=verifiable credential=] is replaced by that value unchanged. A JSON pointer
+MUST NOT reference a member of a [=language value object=], such as `@value`, or a
+single [=language value object=] within an array. Doing so selects a single
+language and can discard the language and direction information.
+            </p>
+            <p>
+The rendered output keeps every entry of each [=text value=]. When a
+[=text value=] has more than one entry, the wallet displays the entry that
+best matches the user's preferred language.
             </p>
           </section>
 
@@ -605,19 +653,26 @@ provided in [[[#summary-payload-json-schema]]].
   },
   "fields": [
     {
-      "label": "Institution",
-      "value": "/issuer"
+      "label": "Recipient",
+      "value": "/credentialSubject/name"
     },
     {
       "label": "Degree Type",
       "value": "/credentialSubject/degree/type"
+    },
+    {
+      "label": "Awarded Date",
+      "value": "/awardedDate"
     }
   ]
 }
             </pre>
 
             <p>
-              The following example shows a valid summary output:
+              The following example shows the rendered output for that payload.
+              This is the summary object that results from processing the
+              payload against a credential, with each JSON pointer replaced by
+              the value it references:
             </p>
 
             <pre class="example nohighlight"
@@ -632,18 +687,169 @@ provided in [[[#summary-payload-json-schema]]].
   },
   "fields": [
     {
-      "label": "Institution",
-      "value": "Example University"
+      "label": "Recipient",
+      "value": "Jane Smith"
     },
     {
       "label": "Degree Type",
       "value": "BachelorDegree"
     },
     {
-      "label": "Graduation Date",
-      "value": "2010-05-15"
+      "label": "Awarded Date",
+      "value": "2010-05-15T00:00:00Z"
     }
   ]
+}
+            </pre>
+
+            <p>
+              The following example shows a student ID credential with text in
+              English and French. A summary payload is typically hosted on the
+              Web and shared by many credentials, so the render method references
+              it by URL. The `digestMultibase` property secures the payload
+              against modification.
+            </p>
+
+            <pre class="example nohighlight"
+                 title="Example credential referencing a summary payload in two languages">
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/examples/v2"
+  ],
+  "type": ["VerifiableCredential", "StudentIdCredential"],
+  "issuer": "did:example:university",
+  "validFrom": "2026-09-01T00:00:00Z",
+  "credentialSubject": {
+    "name": "Marie Tremblay",
+    "studentId": "20261234",
+    "program": [
+      { "@value": "Computer Science", "@language": "en" },
+      { "@value": "Informatique", "@language": "fr" }
+    ]
+  },
+  "renderMethod": {
+    "type": "SuiteRenderMethod",
+    "renderSuite": "summary",
+    "payload": {
+      <span class="comment">// the summary payload shown in the next example</span>
+      "id": "https://university.example/credential-payloads/student-id.json",
+      "mediaType": "application/json",
+      "digestMultibase": "zQmPHQ19wCqVocwfSFitxrU9BaMKfcdJRRiJKrfoxnz1tX9"
+    }
+  }
+}
+            </pre>
+
+            <p>
+              The next example shows the payload hosted at that URL. The names,
+              descriptions, and labels are translated in the payload. Each field
+              value is a JSON pointer into the credential.
+            </p>
+
+            <pre class="example nohighlight"
+                 title="Example summary payload with labels in two languages">
+{
+  "name": [
+    { "@value": "Student ID", "@language": "en" },
+    { "@value": "Carte d'étudiant", "@language": "fr" }
+  ],
+  "description": [
+    { "@value": "Student identification card", "@language": "en" },
+    { "@value": "Carte d'identité étudiante", "@language": "fr" }
+  ],
+  "fields": [
+    {
+      "label": [
+        { "@value": "Student name", "@language": "en" },
+        { "@value": "Nom de l'étudiant", "@language": "fr" }
+      ],
+      "value": "/credentialSubject/name"
+    },
+    {
+      "label": [
+        { "@value": "Student number", "@language": "en" },
+        { "@value": "Numéro d'étudiant", "@language": "fr" }
+      ],
+      "value": "/credentialSubject/studentId"
+    },
+    {
+      "label": [
+        { "@value": "Program", "@language": "en" },
+        { "@value": "Programme", "@language": "fr" }
+      ],
+      "value": "/credentialSubject/program"
+    }
+  ]
+}
+            </pre>
+
+            <p>
+              The next example shows the rendered output. This is the summary
+              object that results from processing the payload against the
+              credential, with each JSON pointer replaced by the value it
+              references. A wallet uses it to draw the card. The `program` property is
+              expressed in both languages in the credential, so the output keeps
+              both. The name and the student number are plain strings with no
+              language and are shown as is.
+            </p>
+
+            <pre class="example nohighlight"
+                 title="Example summary output with text in two languages">
+{
+  "name": [
+    { "@value": "Student ID", "@language": "en" },
+    { "@value": "Carte d'étudiant", "@language": "fr" }
+  ],
+  "description": [
+    { "@value": "Student identification card", "@language": "en" },
+    { "@value": "Carte d'identité étudiante", "@language": "fr" }
+  ],
+  "fields": [
+    {
+      "label": [
+        { "@value": "Student name", "@language": "en" },
+        { "@value": "Nom de l'étudiant", "@language": "fr" }
+      ],
+      "value": "Marie Tremblay"
+    },
+    {
+      "label": [
+        { "@value": "Student number", "@language": "en" },
+        { "@value": "Numéro d'étudiant", "@language": "fr" }
+      ],
+      "value": "20261234"
+    },
+    {
+      "label": [
+        { "@value": "Program", "@language": "en" },
+        { "@value": "Programme", "@language": "fr" }
+      ],
+      "value": [
+        { "@value": "Computer Science", "@language": "en" },
+        { "@value": "Informatique", "@language": "fr" }
+      ]
+    }
+  ]
+}
+            </pre>
+
+            <p>
+              The same payload can instead be embedded in the credential as a
+              `data:` URL [[RFC2397]], as the next example shows. Embedding is
+              expected to be rare.
+            </p>
+
+            <pre class="example nohighlight"
+                 title="Example credential embedding the same summary payload">
+{
+  <span class="comment">...</span>
+  "renderMethod": {
+    "type": "SuiteRenderMethod",
+    "renderSuite": "summary",
+    <span class="comment">// the same summary payload, embedded in the VC</span>
+    "payload": "data:application/json;base64,eyJuYW1lIjpbeyJAdmFsdWUiOiJTdHVkZW50IElEIiwiQGxhbmd1YWdlIjoiZW4ifSx7IkB2YWx1ZSI6IkNhcnRlIGQnw6l0dWRpYW50IiwiQGxhbmd1YWdlIjoiZnIifV0sImRlc2NyaXB0aW9uIjpbeyJAdmFsdWUiOiJTdHVkZW50IGlkZW50aWZpY2F0aW9uIGNhcmQiLCJAbGFuZ3VhZ2UiOiJlbiJ9LHsiQHZhbHVlIjoiQ2FydGUgZCdpZGVudGl0w6kgw6l0dWRpYW50ZSIsIkBsYW5ndWFnZSI6ImZyIn1dLCJmaWVsZHMiOlt7ImxhYmVsIjpbeyJAdmFsdWUiOiJTdHVkZW50IG5hbWUiLCJAbGFuZ3VhZ2UiOiJlbiJ9LHsiQHZhbHVlIjoiTm9tIGRlIGwnw6l0dWRpYW50IiwiQGxhbmd1YWdlIjoiZnIifV0sInZhbHVlIjoiL2NyZWRlbnRpYWxTdWJqZWN0L25hbWUifSx7ImxhYmVsIjpbeyJAdmFsdWUiOiJTdHVkZW50IG51bWJlciIsIkBsYW5ndWFnZSI6ImVuIn0seyJAdmFsdWUiOiJOdW3DqXJvIGQnw6l0dWRpYW50IiwiQGxhbmd1YWdlIjoiZnIifV0sInZhbHVlIjoiL2NyZWRlbnRpYWxTdWJqZWN0L3N0dWRlbnRJZCJ9LHsibGFiZWwiOlt7IkB2YWx1ZSI6IlByb2dyYW0iLCJAbGFuZ3VhZ2UiOiJlbiJ9LHsiQHZhbHVlIjoiUHJvZ3JhbW1lIiwiQGxhbmd1YWdlIjoiZnIifV0sInZhbHVlIjoiL2NyZWRlbnRpYWxTdWJqZWN0L3Byb2dyYW0ifV19"
+  }
 }
             </pre>
 
@@ -660,7 +866,7 @@ provided in [[[#summary-payload-json-schema]]].
     "type": "SuiteRenderMethod",
     "renderSuite": "summary",
     <span class="comment">// the JSON payload is embedded in the VC</span>
-    "payload": "data:application/json;base64,eyJuYW1lIjogIi9jcmVkZW50aWFsU3ViamVjdC9kZWdyZWUvbmFtZSIsICJkZXNjcmlwdGlvbiI6ICJVbml2ZXJzaXR5IERlZ3JlZSBDcmVkZW50aWFsIiwgImZpZWxkcyI6IFt7ImxhYmVsIjogIkluc3RpdHV0aW9uIiwgInZhbHVlIjogIi9pc3N1ZXIifV19"
+    "payload": "data:application/json;base64,eyJuYW1lIjogIi9jcmVkZW50aWFsU3ViamVjdC9kZWdyZWUvbmFtZSIsICJkZXNjcmlwdGlvbiI6ICJVbml2ZXJzaXR5IERlZ3JlZSBDcmVkZW50aWFsIiwgImZpZWxkcyI6IFt7ImxhYmVsIjogIlJlY2lwaWVudCIsICJ2YWx1ZSI6ICIvY3JlZGVudGlhbFN1YmplY3QvbmFtZSJ9XX0="
   }
 }
           </pre>
@@ -1188,7 +1394,8 @@ for rendering methods.
           error MUST be returned.
         </li>
         <li>
-          For each string value in the payload object:
+          For each string value in the payload object, other than the value
+          of a `label` member and the members of a [=language value object=]:
           <ol class="algorithm">
             <li>
               If the string value starts with `/` (indicating it is a JSON pointer),
@@ -1197,8 +1404,8 @@ for rendering methods.
             </li>
             <li>
               If the JSON pointer evaluation succeeds, replace the JSON pointer string with
-              the resolved value. If the resolved value is not a string, convert it to a
-              string representation.
+              the resolved value. If the resolved value is a [=text value=], use it
+              unchanged. Otherwise, convert it to a string representation.
             </li>
             <li>
               If the JSON pointer evaluation fails or returns `null`, the behavior is
