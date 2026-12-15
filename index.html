@@ -994,6 +994,43 @@ to notify the [=host page=] that rendering is complete or call
 of an error.
         </p>
 
+        <h4 id="html-internationalization">Internationalization</h4>
+        <p>
+An `html` render method does not declare the languages that it supports. The
+[=payload code=] selects a language when it runs. An issuer SHOULD provide a
+single HTML payload that handles every language it supports.
+        </p>
+        <p>
+The [=host page=] MUST set the `lang` attribute of the `html` element of the
+[=wrapper code=] to the user's preferred language, expressed as a [[BCP47]]
+language tag. A wallet that has its own language setting uses that setting.
+Otherwise, the [=host page=] uses the preferred language of the user agent.
+        </p>
+        <p>
+The [=payload code=] reads the preferred language from the `lang` attribute
+of the document element. If the payload does not support that language, it
+can consult `Navigator.languages` for further preferences. If no preference
+matches, the payload uses a default language of its choice.
+        </p>
+        <p>
+The [=wrapper code=] prevents all network requests, so the HTML payload has
+to contain every translation that it uses. When the [=verifiable credential=]
+data contains [=language value objects=], the [=payload code=] SHOULD select
+among them using the same language preference.
+        </p>
+        <p>
+The `lang` attribute set by the [=host page=] is the language that was
+requested, which the payload might not support. The [=payload code=] SHOULD
+set the `lang` attribute of its outermost element to the language it
+renders. It SHOULD also set the `dir` attribute when that language is
+written from right to left.
+        </p>
+
+        <pre class="example" title="Example HTML Payload Fragment that selects a language"
+          data-include="_includes/localized-payload-fragment.html"
+          data-include-format="text">
+        </pre>
+
         <h3>Output Preferences</h3>
         <p>
 Rendering environment preferences MAY be provided within the Render Method. The
@@ -1286,6 +1323,11 @@ defined above.
         <li>
 Let `wrapperCode` be an HTML Document with `&lt;meta http-equiv="Content-Security-Policy"
 content="default-src data: 'unsafe-inline'"&gt;` in the `&lt;head&gt;`.
+        </li>
+        <li>
+Set the `lang` attribute of the `html` element of `wrapperCode` to the user's
+preferred language, as described in the Internationalization section of the
+`html` render suite.
         </li>
         <li>
 Let `datablock` be an HTML Data Block with a `type` of `application/vc`.
