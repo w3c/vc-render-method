@@ -356,10 +356,9 @@ recognize or support.
               <td>name</td>
               <td>
 An OPTIONAL property that provides a human-readable hint to the type of
-rendering that will be performed. If present, the value MUST be one or more
-[=strings=] or [=language value objects=] as described in the
-<a data-cite="VC-DATA-MODEL-2.1#language-and-base-direction">Language and
-Base Direction</a> section of the [[[VC-DATA-MODEL-2.1]]] specification. This
+rendering that will be performed. The value for this property is defined in
+<a data-cite="VC-DATA-MODEL-2.1#names-and-descriptions">Section 4.6: Names and Descriptions</a>
+of the [[[VC-DATA-MODEL-2.1]]] specification. This
 property might be used in a graphical interface that enables an individual to
 select between multiple presentation modes.
               </td>
@@ -368,10 +367,10 @@ select between multiple presentation modes.
               <td>description</td>
               <td>
 An OPTIONAL property that provides a more involved description than `name` of
-when the particular rendering might be useful. If present, the value MUST be
-one or more [=strings=] or [=language value objects=] as described in the
-<a data-cite="VC-DATA-MODEL-2.1#language-and-base-direction">Language and
-Base Direction</a> section of the [[[VC-DATA-MODEL-2.1]]] specification.
+when the particular rendering might be useful. The value for this property is
+defined in
+<a data-cite="VC-DATA-MODEL-2.1#names-and-descriptions">Section 4.6: Names and Descriptions</a>
+of the [[[VC-DATA-MODEL-2.1]]] specification.
               </td>
             </tr>
             <tr>
@@ -510,8 +509,8 @@ display of the rendered summary.
             <p>
 A summary object is a JSON object [[RFC8259]] with the members defined below.
 The same definition applies to the payload and to the rendered output. In
-a payload, the value of any member defined below as a string, or as one or
-more strings or [=language value objects=], MAY instead be a JSON pointer
+a payload, the value of the `name` or `description` member, or of any member
+defined below as a string, MAY instead be a JSON pointer
 string (starting with `/`, as specified in [[[RFC6901]]]) that
 references a value in the [=verifiable credential=], except where noted for
 the `label` and `value` members of field objects. In the rendered output,
@@ -522,18 +521,16 @@ every JSON pointer has been replaced by its resolved value.
               <dt><code>name</code></dt>
               <dd>
 A REQUIRED property containing the display name for the credential summary.
-The value MUST be one or more [=strings=] or [=language value objects=] as
-described in the
-<a data-cite="VC-DATA-MODEL-2.1#language-and-base-direction">Language and
-Base Direction</a> section of the [[[VC-DATA-MODEL-2.1]]] specification.
+The value for this property is defined in
+<a data-cite="VC-DATA-MODEL-2.1#names-and-descriptions">Section 4.6: Names and Descriptions</a>
+of the [[[VC-DATA-MODEL-2.1]]] specification.
               </dd>
               <dt><code>description</code></dt>
               <dd>
 A REQUIRED property containing the description text for the credential
-summary. The value MUST be one or more [=strings=] or [=language value
-objects=] as described in the
-<a data-cite="VC-DATA-MODEL-2.1#language-and-base-direction">Language and
-Base Direction</a> section of the [[[VC-DATA-MODEL-2.1]]] specification.
+summary. The value for this property is defined in
+<a data-cite="VC-DATA-MODEL-2.1#names-and-descriptions">Section 4.6: Names and Descriptions</a>
+of the [[[VC-DATA-MODEL-2.1]]] specification.
               </dd>
               <dt><code>icon</code></dt>
               <dd>
@@ -1659,26 +1656,26 @@ non-normative.
   "properties": {
     "name": {
       "$ref": "#/$defs/text",
-      "description": "Display name as one or more strings or language value objects, or a JSON pointer (e.g., \"/credentialSubject/degree/name\")"
+      "description": "Display name as defined by the VC Data Model name property"
     },
     "description": {
       "$ref": "#/$defs/text",
-      "description": "Description as one or more strings or language value objects, or a JSON pointer"
+      "description": "Description as defined by the VC Data Model description property"
     },
     "icon": {
       "type": "string",
-      "description": "Icon URL or data: URL as a literal string or JSON pointer"
+      "description": "Icon URL or data: URL"
     },
     "theme": {
       "type": "object",
       "properties": {
         "primaryColor": {
           "type": "string",
-          "description": "Primary color as a literal string or JSON pointer"
+          "description": "Primary color"
         },
         "accentColor": {
           "type": "string",
-          "description": "Accent color as a literal string or JSON pointer"
+          "description": "Accent color"
         }
       },
       "additionalProperties": false
