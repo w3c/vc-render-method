@@ -360,7 +360,9 @@ rendering that will be performed. The value for this property is defined in
 <a data-cite="VC-DATA-MODEL-2.1#names-and-descriptions">Section 4.6: Names and Descriptions</a>
 of the [[[VC-DATA-MODEL-2.1]]] specification. This
 property might be used in a graphical interface that enables an individual to
-select between multiple presentation modes.
+select between multiple presentation modes. When the value has more than one
+entry, a wallet displays the entry that best matches the user's preferred
+language.
               </td>
             </tr>
             <tr>
@@ -370,7 +372,9 @@ An OPTIONAL property that provides a more involved description than `name` of
 when the particular rendering might be useful. The value for this property is
 defined in
 <a data-cite="VC-DATA-MODEL-2.1#names-and-descriptions">Section 4.6: Names and Descriptions</a>
-of the [[[VC-DATA-MODEL-2.1]]] specification.
+of the [[[VC-DATA-MODEL-2.1]]] specification. When the value has more than
+one entry, a wallet displays the entry that best matches the user's preferred
+language.
               </td>
             </tr>
             <tr>
@@ -1302,7 +1306,8 @@ The `static` render suite uses the common render method properties as follows:
             <tr>
               <td>payload</td>
               <td>
-Provides the static binary payload, typically embedded as a `data:` URL.
+Provides the static binary payload. The payload MUST be embedded as a `data:`
+URL [[RFC2397]]. It MUST NOT reference an external resource.
               </td>
             </tr>
             <tr>
@@ -1330,6 +1335,23 @@ Not generally used by this suite.
             </tr>
           </tbody>
         </table>
+
+        <section id="static-internationalization">
+          <h4>Internationalization</h4>
+          <p>
+A static payload is a sequence of bytes that the issuer produces in advance.
+A wallet delivers it unchanged and does not localize its content.
+          </p>
+          <p>
+The text that a wallet shows the user about a `static` render method comes
+from two places. The `name` and `description` of the render method can each
+be provided in more than one language, as described in
+<a data-cite="VC-DATA-MODEL-2.1#names-and-descriptions">Section 4.6: Names and Descriptions</a>
+of the [[[VC-DATA-MODEL-2.1]]] specification. The properties contained in
+the payload are listed in `renderProperty`. A wallet can describe them in
+the user's language as specified in [[[#describing-rendered-properties]]].
+          </p>
+        </section>
 
     </section>
 
