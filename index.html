@@ -518,19 +518,15 @@ every JSON pointer has been replaced by its resolved value.
             </p>
 
             <p>
-Several members below hold a text value. A <dfn>text value</dfn> is a
-[=string=], a [=language value object=], or an array of these. A
-[=language value object=] is a JSON object with a `@value` member that holds
-the text. It can also have a `@language` member that holds the language tag
-of the text and a `@direction` member that holds its base direction. These
-members are described in the
+Several members below can express text in more than one language, as
+described in the
 <a data-cite="VC-DATA-MODEL-2.1#language-and-base-direction">Language and
-Base Direction</a> section of the [[[VC-DATA-MODEL-2.1]]] specification. A
-plain [=string=] is text with no language or direction information.
+Base Direction</a> section of the [[[VC-DATA-MODEL-2.1]]] specification. The
+following example shows such a value in English and Arabic.
             </p>
 
             <pre class="example nohighlight"
-                 title="A text value in two languages">
+                 title="A value expressed in two languages">
 [
   { "@value": "Program", "@language": "en" },
   { "@value": "برنامج", "@language": "ar", "@direction": "rtl" }
@@ -610,7 +606,8 @@ provided in [[[#summary-payload-json-schema]]].
             <h4>Internationalization</h4>
             <p>
 The `name` and `description` suite properties, and the `label` and `value`
-members of each field, hold [=text values=] as defined in [[[#summary-object]]].
+members of each field, can each hold one or more [=strings=] or
+[=language value objects=], as defined in [[[#summary-object]]].
             </p>
             <p>
 Literal text in a payload, such as a field label, is translated in the payload
@@ -621,16 +618,17 @@ in the credential is out of scope for this suite.
             </p>
             <p>
 A JSON pointer string MUST NOT appear inside a [=language value object=]. A
-JSON pointer that resolves to a [=text value=] in the
-[=verifiable credential=] is replaced by that value unchanged. A JSON pointer
+JSON pointer that resolves to one or more [=strings=] or
+[=language value objects=] in the [=verifiable credential=] is replaced by
+that value unchanged. A JSON pointer
 MUST NOT reference a member of a [=language value object=], such as `@value`, or a
 single [=language value object=] within an array. Doing so selects a single
 language and can discard the language and direction information.
             </p>
             <p>
-The rendered output keeps every entry of each [=text value=]. When a
-[=text value=] has more than one entry, the wallet displays the entry that
-best matches the user's preferred language.
+The rendered output keeps every language provided. When a member holds more
+than one value, the wallet displays the one that best matches the user's
+preferred language.
             </p>
           </section>
 
@@ -1367,7 +1365,8 @@ for rendering methods.
             </li>
             <li>
               If the JSON pointer evaluation succeeds, replace the JSON pointer string with
-              the resolved value. If the resolved value is a [=text value=], use it
+              the resolved value. If the resolved value is one or more [=strings=] or
+              [=language value objects=], use it
               unchanged. Otherwise, convert it to a string representation.
             </li>
             <li>
