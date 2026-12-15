@@ -4,13 +4,17 @@
         "id": "@id",
         "type": "@type",
         "ObjectSummary": "https://www.w3.org/ns/credentials/render-method/summary#ObjectSummary",
+        "Image": "https://www.w3.org/ns/credentials/render-method/summary#Image",
         "name": "https://www.w3.org/ns/credentials/render-method/summary#name",
         "description": "https://www.w3.org/ns/credentials/render-method/summary#description",
-        "icon": "https://www.w3.org/ns/credentials/render-method/summary#icon",
+        "icon": {
+            "@id": "https://www.w3.org/ns/credentials/render-method/summary#icon",
+            "@type": "@id"
+        },
         "theme": "https://www.w3.org/ns/credentials/render-method/summary#theme",
         "primaryColor": "https://www.w3.org/ns/credentials/render-method/summary#primaryColor",
         "accentColor": "https://www.w3.org/ns/credentials/render-method/summary#accentColor",
-        "fields": {
+        "field": {
             "@id": "https://www.w3.org/ns/credentials/render-method/summary#field",
             "@container": "@list"
         },

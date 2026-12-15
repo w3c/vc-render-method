@@ -25,6 +25,11 @@ class:
     defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
     comment: A presentation "layer" that provides labels, colors, an icon, and a list of fields for data found in another JSON or JSON-LD document, typically a verifiable credential.
 
+  - id: Image
+    label: Image
+    defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
+    comment: An icon or image, identified by a URL or a <code>data:</code> URL.
+
 property:
   - id: name
     label: Name
@@ -40,7 +45,7 @@ property:
     label: Icon
     defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
     comment: A URL or <code>data:</code> URL of an icon or image to display on an <a href="#ObjectSummary">Object Summary</a>, or a pointer object.
-    range: URL
+    range: Image
 
   - id: theme
     label: Theme
@@ -58,10 +63,9 @@ property:
     comment: The accent color, used for highlights and emphasis, as an RGB hex string such as "#AABBCC", or a pointer object.
 
   - id: field
-    known_as: fields
     label: Field
     defined_by: https://www.w3.org/TR/vc-render-method/#summary-object
-    comment: The ordered fields of an <a href="#ObjectSummary">Object Summary</a>. In JSON-LD the term is written <code>fields</code> and is an ordered list.
+    comment: The ordered fields of an <a href="#ObjectSummary">Object Summary</a>. In JSON-LD the term is an ordered list.
     container: list
 
   - id: rdfs:label

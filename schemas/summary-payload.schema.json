@@ -8,7 +8,7 @@
     "type",
     "name",
     "description",
-    "fields"
+    "field"
   ],
   "properties": {
     "@context": {
@@ -73,7 +73,7 @@
       },
       "additionalProperties": false
     },
-    "fields": {
+    "field": {
       "type": "array",
       "minItems": 1,
       "items": {

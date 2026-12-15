@@ -464,9 +464,8 @@ natively support a specific credential type.
           <p>
 The payload and the rendered output are both JSON-LD documents that share a
 single definition, the summary object, given below. A payload refers to data in
-the target document using an explicit [=pointer object=]: an object with a
-`jsonPointer` member whose value is a JSON pointer string (as specified in
-[[[RFC6901]]]). When processing the payload, each pointer object is evaluated
+the target document using an explicit [=pointer object=], defined in
+[[[#summary-object]]]. When processing the payload, each pointer object is evaluated
 against the credential data and replaced with the resolved, optionally
 internationalized, value. Both the
 payload and the resulting output MUST conform to the summary object definition.
@@ -519,24 +518,10 @@ display of the rendered summary.
             <p>
 A summary object is a JSON-LD document [[JSON-LD11]] whose top-level node has
 the members defined below. The same definition applies to the payload and to
-the rendered output. Plain strings are always literals: a string that happens
-to begin with `/` is never interpreted as a JSON pointer. Data is taken from
-the target document only through a <dfn>pointer object</dfn>, which is an
-object with a `jsonPointer` member:
-            </p>
-            <dl>
-              <dt><code>jsonPointer</code></dt>
-              <dd>
-A REQUIRED string containing a JSON Pointer [[RFC6901]] that references a value
-in the target document, typically a [=verifiable credential=]. The pointer MUST
-NOT reference a member of a [=language value object=] (such as `@value`), or
-a single [=language value object=] within an array, because doing so selects
-one language and can discard the language and base direction of the others.
-              </dd>
-            </dl>
-            <p>
-A pointer object MAY be used only where a member below says so. In the rendered
-output, every pointer object is replaced by its resolved value.
+the rendered output. A summary object refers to data in the target document
+through [=pointer objects=], which are defined below. A pointer object MAY be
+used only where a member below says so. In the rendered output, every pointer
+object is replaced by its resolved value.
             </p>
 
             <p>
@@ -598,7 +583,7 @@ as an RGB hex string (such as "#AABBCC"), or a [=pointer object=].
                   </dd>
                 </dl>
               </dd>
-              <dt><code>fields</code></dt>
+              <dt><code>field</code></dt>
               <dd>
 A REQUIRED ordered array of custom data fields, in display order (the context
 defines this term as a JSON-LD `@list`). In a payload, each field is an
@@ -612,9 +597,17 @@ always a literal; a pointer object is not allowed here.
                   <dt><code>jsonPointer</code></dt>
                   <dd>
 A REQUIRED string containing a JSON Pointer [[RFC6901]] that references the
-value to display, subject to the restrictions on `jsonPointer` above.
+value to display in the target document, typically a
+[=verifiable credential=]. The pointer MUST NOT reference a member of a
+[=language value object=] (such as `@value`), or a single
+[=language value object=] within an array, because doing so selects one
+language and can discard the language and base direction of the others.
                   </dd>
                 </dl>
+An object that has a `jsonPointer` member is a <dfn>pointer object</dfn>. Each
+entry of `field` is a pointer object that also has a `label`. Where `name`,
+`description`, `icon`, `primaryColor`, or `accentColor` accepts a pointer
+object, it consists of only the `jsonPointer` member.
 In the rendered output, each field's `jsonPointer` member is replaced by a `data`
 member containing the resolved value, which MAY be a string or a
 [=language value object=] (or an array of them). The `label` is
@@ -664,7 +657,7 @@ summary payloads and of rendered summary output are provided in
     "primaryColor": "#1a5490",
     "accentColor": {"jsonPointer": "/credentialSubject/theme/accentColor"}
   },
-  "fields": [
+  "field": [
     {
       "label": [
         {"@value": "Recipient", "@language": "en"},
@@ -703,7 +696,7 @@ summary payloads and of rendered summary output are provided in
     "primaryColor": "#1a5490",
     "accentColor": "#4a90e2"
   },
-  "fields": [
+  "field": [
     {
       "label": [
         {"@value": "Recipient", "@language": "en"},
@@ -788,7 +781,7 @@ summary payloads and of rendered summary output are provided in
     "type": "SuiteRenderMethod",
     "renderSuite": "summary",
     <span class="comment">// the JSON-LD payload is embedded in the VC</span>
-    "payload": "data:application/ld+json;base64,eyJAY29udGV4dCI6Imh0dHBzOi8vdzNpZC5vcmcvdmMvcmVuZGVyLW1ldGhvZC9zdW1tYXJ5L3YxcmMxIiwidHlwZSI6Ik9iamVjdFN1bW1hcnkiLCJuYW1lIjp7Impzb25Qb2ludGVyIjoiL2NyZWRlbnRpYWxTdWJqZWN0L2RlZ3JlZS9uYW1lIn0sImRlc2NyaXB0aW9uIjoiVW5pdmVyc2l0eSBEZWdyZWUgQ3JlZGVudGlhbCIsImZpZWxkcyI6W3sibGFiZWwiOiJSZWNpcGllbnQiLCJqc29uUG9pbnRlciI6Ii9jcmVkZW50aWFsU3ViamVjdC9uYW1lIn1dfQ=="
+    "payload": "data:application/ld+json;base64,eyJAY29udGV4dCI6Imh0dHBzOi8vdzNpZC5vcmcvdmMvcmVuZGVyLW1ldGhvZC9zdW1tYXJ5L3YxcmMxIiwidHlwZSI6Ik9iamVjdFN1bW1hcnkiLCJuYW1lIjp7Impzb25Qb2ludGVyIjoiL2NyZWRlbnRpYWxTdWJqZWN0L2RlZ3JlZS9uYW1lIn0sImRlc2NyaXB0aW9uIjoiVW5pdmVyc2l0eSBEZWdyZWUgQ3JlZGVudGlhbCIsImZpZWxkIjpbeyJsYWJlbCI6IlJlY2lwaWVudCIsImpzb25Qb2ludGVyIjoiL2NyZWRlbnRpYWxTdWJqZWN0L25hbWUifV19"
   }
 }
           </pre>
@@ -835,7 +828,6 @@ summary payloads and of rendered summary output are provided in
 
           </section>
 
-        </section>
         </section>
 
       <section>
@@ -1320,7 +1312,7 @@ for rendering methods.
         </li>
         <li>
           For each [=pointer object=] in the payload, including each entry of
-          `fields`:
+          `field`:
           <ol class="algorithm">
             <li>
               Evaluate its `jsonPointer` value using the JSON Pointer algorithm
@@ -1341,7 +1333,7 @@ for rendering methods.
             </li>
           </ol>
           Strings and language value objects in the payload are literals and
-          are left unchanged, even if they start with `/`.
+          are left unchanged.
         </li>
         <li>
           Validate the resulting JSON-LD document against the summary object
