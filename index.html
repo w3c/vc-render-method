@@ -514,31 +514,6 @@ display of the rendered summary.
             </table>
           </section>
 
-          <section id="summary-context">
-            <h4>The Summary Context and Vocabulary</h4>
-            <p>
-A summary object MUST include the following `@context` value, and MUST NOT
-include any other context that redefines the terms defined by it:
-            </p>
-            <pre class="example nohighlight" title="Summary context URL">
-"@context": "https://w3id.org/vc/render-method/summary/v1rc1"
-            </pre>
-            <p>
-The context is listed in [[[#summary-context-file]]]. Its terms are defined in
-the render method summary vocabulary, whose source is
-<a href="vocabulary/vocabulary.yml"><code>vocabulary/vocabulary.yml</code></a>
-and whose namespace is `https://www.w3.org/ns/credentials/render-method/summary#`.
-The context is generated from the vocabulary source.
-            </p>
-            <p class="warning" title="Temporary context URL">
-The context URL `https://w3id.org/vc/render-method/summary/v1rc1` is a release
-candidate URL. It is used for development only, and is expected to be replaced
-by `https://w3id.org/vc/render-method/summary/v1` before this specification is
-published as a Recommendation, at which point only the latter will be
-conformant.
-            </p>
-          </section>
-
           <section id="summary-object">
             <h4>The Summary Object</h4>
             <p>
@@ -586,7 +561,7 @@ does not translate codes or identifiers found in the target document.
               <dt><code>@context</code></dt>
               <dd>
 REQUIRED. The value MUST be `https://w3id.org/vc/render-method/summary/v1rc1`, as
-specified in [[[#summary-context]]].
+specified in [[[#contexts-and-vocabularies]]].
               </dd>
               <dt><code>type</code></dt>
               <dd>
@@ -1772,9 +1747,27 @@ confined, "sandboxed" environment, or the `static` suite.
 
   </section>
 
-  <section class="appendix" id="summary-context-file">
-    <h2>The Summary Context</h2>
+  <section class="appendix" id="contexts-and-vocabularies">
+    <h2>Contexts and Vocabularies</h2>
+
     <p>
+A summary object, as used by the `summary` render suite, includes the
+`https://w3id.org/vc/render-method/summary/v1rc1` context as the value of
+`@context`. It MUST NOT include any other context that redefines the terms
+defined by it.
+    </p>
+
+    <p class="warning" title="Release candidate context URL">
+The context URL `https://w3id.org/vc/render-method/summary/v1rc1` is a release
+candidate URL. It is used for development only, and is expected to be replaced
+by `https://w3id.org/vc/render-method/summary/v1` before this specification is
+published as a Recommendation, at which point only the latter will be
+conformant.
+    </p>
+
+    <section class="normative">
+      <h3>Context</h3>
+      <p>
 The following JSON-LD context, available at
 `https://w3id.org/vc/render-method/summary/v1rc1`, is generated from the
 vocabulary source in
@@ -1783,12 +1776,34 @@ and is stored in
 <a href="vocabulary/v1rc1.jsonld"><code>vocabulary/v1rc1.jsonld</code></a>.
 The terms it defines are
 <a data-cite="JSON-LD11#protected-term-definitions">protected</a>.
-    </p>
-    <pre class="example nohighlight"
-         title="The summary context (vocabulary/v1rc1.jsonld)"
-         data-include="vocabulary/v1rc1.jsonld"
-         data-include-format="text">
-    </pre>
+      </p>
+      <pre class="example nohighlight"
+           title="The summary context (vocabulary/v1rc1.jsonld)"
+           data-include="vocabulary/v1rc1.jsonld"
+           data-include-format="text">
+      </pre>
+      <p>
+Implementers are urged to read Section
+<a data-cite="VC-DATA-MODEL-2.1#base-context">Base Context</a> of
+[[[VC-DATA-MODEL-2.1]]] for further guidance.
+      </p>
+    </section>
+
+    <section class="normative">
+      <h3>Vocabularies</h3>
+      <p>
+The terms in the context are defined by the render method summary vocabulary,
+whose namespace is `https://www.w3.org/ns/credentials/render-method/summary#`.
+The vocabulary is defined in
+<a href="vocabulary/vocabulary.yml"><code>vocabulary/vocabulary.yml</code></a>,
+from which the context and the RDFS vocabulary are generated.
+      </p>
+      <p>
+Implementers are urged to read Section
+<a data-cite="VC-DATA-MODEL-2.1#vocabularies">Vocabularies</a> of
+[[[VC-DATA-MODEL-2.1]]] for further guidance.
+      </p>
+    </section>
   </section>
 
   <section class="appendix informative" id="summary-payload-json-schema">
